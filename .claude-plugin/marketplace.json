@@ -1,0 +1,14 @@
+{
+  "name": "portfolio-review-marketplace",
+  "owner": {
+    "name": "Portfolio Review Contributors"
+  },
+  "plugins": [
+    {
+      "name": "portfolio-review",
+      "source": "./",
+      "description": "Show any self-directed investor, day by day, whether their trades beat freezing their portfolio or holding the index — running locally on their own broker export.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# User financial statements, caches, and generated reports (NEVER commit!)
+workspace/
+data/
+statements/
+reports/
+*.csv
+*.xml
+*.xlsx
+*.xls
+*.pdf
+!examples/demo_ibkr_flex.xml
+!examples/demo_prices.csv
+!examples/docs/**
+!tests/fixtures/**
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.venv/
+venv/
+.DS_Store
+Thumbs.db

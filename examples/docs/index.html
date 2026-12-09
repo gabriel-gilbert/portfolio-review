@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Review — Interactive Demo</title>
+<style>
+  body{margin:0;background:#f5f6f8;color:#14171c;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif}
+  main{max-width:780px;margin:60px auto;padding:0 24px}
+  h1{font-size:30px;letter-spacing:-.025em;margin:0 0 10px}
+  p{color:#5b6270}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  a.card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid rgba(20,23,28,.10);border-radius:14px;padding:22px;box-shadow:0 4px 18px rgba(15,23,42,.05);transition:transform .15s,border-color .15s}
+  a.card:hover{transform:translateY(-2px);border-color:#2563eb}
+  .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#2563eb;background:rgba(37,99,235,.08);padding:3px 9px;border-radius:999px;margin-bottom:10px}
+  h2{font-size:18px;margin:0 0 6px}
+  .note{font-size:13px;color:#5b6270;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Portfolio Review — Live Demo</h1>
+  <p>100% synthetic 1-year USD margin account generated locally from <code>examples/demo_ibkr_flex.xml</code>. Zero server uploads; every number reconciles with zero rounding drift.</p>
+  <div class="grid">
+    <a class="card" href="1_decision_analysis.html">
+      <div class="tag">Page 1</div>
+      <h2>Counterfactual Decision Analysis</h2>
+      <p>Did each trading day beat freezing your portfolio or holding 1× Nasdaq-100, S&amp;P 500, Risk-Free T-Bills, or Cash?</p>
+    </a>
+    <a class="card" href="2_deep_dive.html">
+      <div class="tag">Page 2</div>
+      <h2>Deep Dive &amp; Return Bridge</h2>
+      <p>Carino return bridge (Benchmark + 1× Selection + Leverage + Financing), Sharpe/Sortino, correlation heatmap, and trading habits.</p>
+    </a>
+  </div>
+  <p class="note">Retrospective educational analytics only — not financial, investment, or tax advice.</p>
+</main>
+</body>
+</html>

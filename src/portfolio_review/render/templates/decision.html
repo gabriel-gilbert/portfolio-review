@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Decision &amp; Counterfactual Analysis</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f6f8;
+  --surface:#ffffff;
+  --surface2:#f8f9fb;
+  --ink:#14171c;
+  --ink2:#5b6270;
+  --ink3:#8c94a3;
+  --line:rgba(20,23,28,.09);
+  --line-strong:rgba(20,23,28,.16);
+  --grid:rgba(20,23,28,.065);
+  --hl:rgba(20,23,28,.032);
+  --s1:#2563eb;
+  --s2:#ea580c;
+  --s3:#0d9488;
+  --gold:#d97706;
+  --purple:#7c3aed;
+  --slate:#475569;
+  --pos:#059669;
+  --pos-bg:rgba(5,150,105,.10);
+  --neg:#dc2626;
+  --neg-bg:rgba(220,38,38,.09);
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.045);
+  --shadow-lg:0 4px 12px rgba(15,23,42,.08), 0 16px 36px rgba(15,23,42,.11);
+  --bar-bg:rgba(245,246,248,.84);
+  --tip-bg:rgba(255,255,255,.94);
+  --pill-bg:rgba(20,23,28,.055);
+  --callout-bg:rgba(37,99,235,.055);
+  --callout-line:rgba(37,99,235,.18);
+  --hero1-bg:linear-gradient(180deg, rgba(37,99,235,.035) 0%, #ffffff 55%);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1015;
+    --surface:#161922;
+    --surface2:#1d212d;
+    --ink:#f1f3f8;
+    --ink2:#9aa3b2;
+    --ink3:#687285;
+    --line:rgba(255,255,255,.085);
+    --line-strong:rgba(255,255,255,.16);
+    --grid:rgba(255,255,255,.055);
+    --hl:rgba(255,255,255,.04);
+    --s1:#60a5fa;
+    --s2:#fb923c;
+    --s3:#2dd4bf;
+    --gold:#fbbf24;
+    --purple:#a78bfa;
+    --slate:#94a3b8;
+    --pos:#34d399;
+    --pos-bg:rgba(52,211,153,.13);
+    --neg:#f87171;
+    --neg-bg:rgba(248,113,113,.13);
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
+    --shadow-lg:0 6px 18px rgba(0,0,0,.45), 0 20px 44px rgba(0,0,0,.5);
+    --bar-bg:rgba(14,16,21,.82);
+    --tip-bg:rgba(22,25,34,.94);
+    --pill-bg:rgba(255,255,255,.07);
+    --callout-bg:rgba(96,165,250,.08);
+    --callout-line:rgba(96,165,250,.22);
+    --hero1-bg:linear-gradient(180deg, rgba(96,165,250,.07) 0%, #161922 55%);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1015;
+  --surface:#161922;
+  --surface2:#1d212d;
+  --ink:#f1f3f8;
+  --ink2:#9aa3b2;
+  --ink3:#687285;
+  --line:rgba(255,255,255,.085);
+  --line-strong:rgba(255,255,255,.16);
+  --grid:rgba(255,255,255,.055);
+  --hl:rgba(255,255,255,.04);
+  --s1:#60a5fa;
+  --s2:#fb923c;
+  --s3:#2dd4bf;
+  --gold:#fbbf24;
+  --purple:#a78bfa;
+  --slate:#94a3b8;
+  --pos:#34d399;
+  --pos-bg:rgba(52,211,153,.13);
+  --neg:#f87171;
+  --neg-bg:rgba(248,113,113,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
+  --shadow-lg:0 6px 18px rgba(0,0,0,.45), 0 20px 44px rgba(0,0,0,.5);
+  --bar-bg:rgba(14,16,21,.82);
+  --tip-bg:rgba(22,25,34,.94);
+  --pill-bg:rgba(255,255,255,.07);
+  --callout-bg:rgba(96,165,250,.08);
+  --callout-line:rgba(96,165,250,.22);
+  --hero1-bg:linear-gradient(180deg, rgba(96,165,250,.07) 0%, #161922 55%);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+main{max-width:1200px;margin:0 auto;padding:30px 24px 80px}
+
+/* Header */
+.hdr{margin-bottom:18px}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.hdr h1{font-size:27px;font-weight:760;margin:0 0 6px;letter-spacing:-.028em;line-height:1.18}
+.asof{color:var(--ink2);font-size:12.2px;margin:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.asof::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 3px var(--pos-bg);flex-shrink:0}
+.theme-btn{
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink2);
+  width:34px;height:34px;
+  border-radius:10px;
+  cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:15px;
+  box-shadow:var(--shadow);
+  transition:border-color .15s, color .15s, transform .15s;
+  flex-shrink:0;
+}
+.theme-btn:hover{border-color:var(--line-strong);color:var(--ink);transform:translateY(-1px)}
+
+details.lead-box{margin-top:10px;max-width:920px}
+details.lead-box summary{
+  display:inline-flex;align-items:center;gap:6px;
+  list-style:none;cursor:pointer;
+  font-size:12px;font-weight:550;color:var(--ink2);
+  user-select:none;
+  padding:4px 11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--surface);
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+  transition:border-color .15s, color .15s, background .15s;
+}
+details.lead-box summary::-webkit-details-marker{display:none}
+details.lead-box summary:hover{color:var(--ink);border-color:var(--line-strong)}
+details.lead-box summary::after{content:'▸';font-size:10px;transition:transform .18s ease}
+details.lead-box[open] summary::after{transform:rotate(90deg)}
+details.lead-box[open] summary{color:var(--ink);border-color:var(--line-strong)}
+.lead{
+  color:var(--ink2);font-size:12.8px;line-height:1.58;
+  margin:10px 0 0;max-width:900px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-left:3px solid var(--s1);
+  border-radius:10px;
+  padding:12px 15px;
+  box-shadow:var(--shadow);
+}
+
+/* Sticky Frosted Control Bar */
+.ctrl-bar{
+  position:sticky;top:0;z-index:30;
+  background:var(--bar-bg);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  padding:10px 0 11px;
+  margin:0 -24px 20px;
+  padding-left:24px;padding-right:24px;
+  border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  transition:box-shadow .2s ease;
+}
+.ctrl-bar.scrolled{box-shadow:0 6px 20px rgba(15,23,42,.06)}
+.ctrl-grp{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ctrl-lab{font-size:10.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
+.seg{
+  display:inline-flex;gap:2px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:3px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+.seg button{
+  border:0;background:transparent;color:var(--ink2);
+  font:inherit;font-size:12px;font-weight:600;
+  padding:5px 12px;border-radius:7px;cursor:pointer;white-space:nowrap;
+  transition:background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.seg button:hover:not(.on){background:var(--hl);color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+
+/* Section Chapters */
+h2.sec{
+  font-size:17.5px;font-weight:750;
+  margin:42px 0 6px;
+  padding-top:26px;
+  border-top:1px solid var(--line);
+  letter-spacing:-.018em;
+  display:flex;align-items:center;gap:10px;
+}
+h2.sec.first-sec{margin-top:26px;padding-top:0;border-top:0}
+.sec-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:22px;padding:0 7px;
+  border-radius:6px;
+  background:var(--pill-bg);
+  color:var(--ink2);
+  font-size:11px;font-weight:700;letter-spacing:.03em;
+  flex-shrink:0;
+}
+p.sec-sub{color:var(--ink2);font-size:13px;line-height:1.55;margin:0 0 14px;max-width:920px}
+p.sec-sub code, ul.meth code, .card .note code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:11.5px;
+  background:var(--pill-bg);
+  padding:1.5px 5px;
+  border-radius:5px;
+  color:var(--ink);
+}
+
+/* Hero KPI Tiles (Balanced 5 -> 2+3 -> 1 Grid) */
+.tiles{
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:12px;
+  margin-bottom:22px;
+}
+@media(max-width:1020px){
+  .tiles{grid-template-columns:repeat(6, minmax(0, 1fr))}
+  .tile:nth-child(1),.tile:nth-child(2){grid-column:span 3}
+  .tile:nth-child(3),.tile:nth-child(4),.tile:nth-child(5){grid-column:span 2}
+}
+@media(max-width:680px){
+  .tiles{grid-template-columns:1fr}
+  .tile:nth-child(n){grid-column:span 1}
+}
+.tile{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:15px 16px 14px;
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;justify-content:space-between;
+  min-height:110px;
+  position:relative;overflow:hidden;
+  transition:border-color .16s ease, transform .16s ease;
+}
+.tile::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2.5px;
+  background:var(--line-strong);
+  opacity:.85;
+}
+.tile.t-pos::before{background:var(--pos)}
+.tile.t-neg::before{background:var(--neg)}
+.tile.t-neu::before{background:var(--s1)}
+.tile:first-child{background:var(--hero1-bg)}
+.tile:hover{border-color:var(--line-strong)}
+.tile .k{
+  color:var(--ink2);font-size:10.8px;font-weight:650;
+  text-transform:uppercase;letter-spacing:.04em;line-height:1.3;
+  min-height:28px;
+}
+.tile .v{
+  font-size:23.5px;font-weight:760;
+  margin:4px 0 6px;
+  letter-spacing:-.025em;line-height:1.15;
+}
+.tile .v.v-pair{font-size:16.5px;white-space:nowrap;display:flex;align-items:baseline;gap:4px;flex-wrap:nowrap}
+.tile .v.v-pair .sm{font-size:11px;font-weight:500}
+.tile .s{color:var(--ink2);font-size:11.4px;line-height:1.38;margin-top:auto}
+
+/* Cards & Grids */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:20px 22px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+  position:relative;
+}
+.card-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.card h3{font-size:14.8px;font-weight:720;margin:0 0 3px;letter-spacing:-.01em}
+.card .note{color:var(--ink2);font-size:12px;margin:0 0 12px;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2 > .card{display:flex;flex-direction:column}
+.grid2 > .card .callout{margin-top:auto}
+.grid2 > .card table + .callout, .grid2 > .card .scroll + .callout{margin-top:14px}
+.grid2 > .card .flex-spacer{flex:1;min-height:12px}
+@media(max-width:880px){.grid2{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:780px){.grid3{grid-template-columns:1fr}}
+
+/* Charts & Frosted Tooltips */
+svg{display:block;overflow:visible}
+svg text{fill:var(--ink2);font-size:11px;font-family:inherit}
+svg text.val{fill:var(--ink);font-weight:650;font-size:10.5px}
+svg text.wfl{font-size:10.2px;fill:var(--ink2)}
+svg text.mo-val{font-size:9.8px;font-weight:650}
+.wf-bar{cursor:pointer;transition:opacity .15s ease}
+svg.has-hover .wf-bar{opacity:.34}
+svg.has-hover .wf-bar.active{opacity:1}
+.mo-bar{cursor:pointer;transition:opacity .15s ease}
+svg.has-hover .mo-bar{opacity:.34}
+svg.has-hover .mo-bar.active{opacity:1}
+
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:0 0 10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i.swatch-solid{display:inline-block;width:15px;height:3px;border-radius:2px;background:var(--s1)}
+.legend i.swatch-dash{display:inline-block;width:16px;height:0;border-top:2px dashed var(--gold)}
+
+.tip{
+  position:absolute;pointer-events:none;
+  background:var(--tip-bg);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  padding:10px 13px;
+  font-size:12px;
+  box-shadow:var(--shadow-lg);
+  display:none;z-index:25;
+  min-width:190px;max-width:340px;
+  line-height:1.45;
+}
+.tip-title{font-weight:700;color:var(--ink);margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tip-row{display:flex;justify-content:space-between;gap:14px;align-items:baseline;margin:2px 0}
+.tip-row span:first-child{color:var(--ink2)}
+.tip-foot{margin-top:5px;padding-top:4px;border-top:1px solid var(--line);color:var(--ink2);font-size:11.2px}
+
+/* Phase Cards */
+.ph-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:16px 18px;
+  box-shadow:var(--shadow);
+  transition:border-color .15s ease;
+}
+.ph-card:hover{border-color:var(--line-strong)}
+.ph-card .ph-title{
+  font-size:13px;font-weight:700;margin-bottom:8px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.ph-pill{
+  font-size:10.8px;font-weight:600;color:var(--ink2);
+  background:var(--pill-bg);padding:2px 8px;border-radius:999px;white-space:nowrap;
+}
+.ph-card .ph-main{font-size:23px;font-weight:760;letter-spacing:-.025em;line-height:1.15}
+.eff-bar{
+  height:8px;border-radius:999px;
+  background:var(--grid);
+  position:relative;margin:11px 0 7px;overflow:hidden;
+}
+.eff-bar i{position:absolute;top:0;bottom:0;display:block}
+.eff-bar i.pos{background:var(--pos);border-radius:0 999px 999px 0}
+.eff-bar i.neg{background:var(--neg);border-radius:999px 0 0 999px}
+.eff-bar b{position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:var(--ink2);opacity:.7;transform:translateX(-0.75px)}
+
+/* Callout */
+.callout{
+  background:var(--callout-bg);
+  border:1px solid var(--callout-line);
+  border-left:3px solid var(--s1);
+  border-radius:9px;
+  padding:11px 14px;
+  font-size:12.3px;margin:12px 0 0;line-height:1.52;
+}
+
+/* Day Inspector Drawer */
+#dayp{
+  display:none;margin-top:16px;padding:16px 18px;
+  background:var(--surface2);
+  border:1px solid var(--line-strong);
+  border-radius:12px;
+}
+.dp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dp-nav{display:flex;gap:5px}
+.dp-head button{
+  font:inherit;font-size:11.8px;font-weight:600;
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:7px;
+  padding:4px 10px;cursor:pointer;
+  transition:border-color .15s, background .15s;
+}
+.dp-head button:hover:not(:disabled){border-color:var(--line-strong);background:var(--hl)}
+.dp-head button:disabled{opacity:.35;cursor:default}
+
+.cf-strip{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(175px, 1fr));
+  gap:8px;margin-bottom:11px;
+}
+.cf-pill{
+  font-size:11.8px;padding:7px 10px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  display:flex;flex-direction:column;gap:1px;
+}
+.cf-pill.on{border-color:var(--s1);box-shadow:0 0 0 1px color-mix(in srgb, var(--s1) 30%, transparent)}
+.cf-pill .cf-n{font-size:10.8px;color:var(--ink2);font-weight:600}
+.cf-pill.on .cf-n{color:var(--s1)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chip{
+  font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:7px;
+  background:var(--surface);border:1px solid var(--line);
+}
+.chip.pos{background:var(--pos-bg);border-color:color-mix(in srgb, var(--pos) 28%, transparent);color:var(--pos)}
+.chip.neg{background:var(--neg-bg);border-color:color-mix(in srgb, var(--neg) 28%, transparent);color:var(--neg)}
+.chip.opt{background:rgba(124,58,237,.10);border-color:rgba(124,58,237,.28);color:var(--purple)}
+
+.split-grid{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(84px, 1fr));
+  gap:6px;margin-top:6px;
+}
+.split-cell{
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+  padding:6px 8px;display:flex;flex-direction:column;gap:1px;
+}
+.split-cell span{font-size:10.3px;color:var(--ink2);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.split-cell b{font-size:12px}
+
+.hold-list{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.hold-row{
+  display:grid;grid-template-columns:1fr auto 44px;align-items:center;gap:10px;
+  padding:3px 0;border-bottom:1px dashed var(--grid);font-size:12px;
+}
+.hold-row:last-child{border-bottom:0}
+.hold-bar-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.hold-bar{width:44px;height:4px;border-radius:999px;background:var(--grid);overflow:hidden}
+.hold-bar i{display:block;height:100%;background:var(--s1);border-radius:999px;opacity:.75}
+
+/* Tables */
+.scroll{max-height:480px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.scroll::-webkit-scrollbar{width:7px;height:7px}
+.scroll::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:999px}
+table{width:100%;border-collapse:collapse;font-size:12.3px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{
+  color:var(--ink2);font-weight:650;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.04em;
+  position:sticky;top:0;background:var(--surface);z-index:2;
+  border-bottom:1.5px solid var(--line-strong);
+  padding-top:7px;padding-bottom:8px;
+}
+tfoot td{
+  font-weight:700;background:var(--surface2);
+  border-top:1.5px solid var(--line-strong);border-bottom:0;
+  position:sticky;bottom:0;z-index:2;
+  padding-top:9px;padding-bottom:9px;
+}
+th.sort{cursor:pointer;user-select:none;transition:color .15s}
+th.sort:hover{color:var(--ink)}
+th.sort::after{content:' ↕';font-size:9.5px;opacity:.35;margin-left:2px}
+th.sort:hover::after{opacity:.75}
+th.sort.sort-active{color:var(--ink)}
+th.sort.sort-asc::after{content:' ↑';opacity:1;color:var(--s1)}
+th.sort.sort-desc::after{content:' ↓';opacity:1;color:var(--s1)}
+td.l,th.l{text-align:left}
+td.wrap{white-space:normal;max-width:250px}
+tbody tr{transition:background .12s ease}
+tbody tr:not(.det):hover{background:var(--hl)}
+tbody tr.click{cursor:pointer}
+tbody tr.click.open{background:var(--hl)}
+.caret{
+  display:inline-block;width:12px;color:var(--ink3);
+  font-size:10px;transition:transform .16s ease, color .16s ease;
+}
+tbody tr.click:hover .caret{color:var(--ink)}
+tbody tr.click.open .caret{transform:rotate(90deg);color:var(--s1)}
+
+tr.det td{
+  background:var(--surface2);
+  text-align:left;padding:13px 16px;white-space:normal;
+  border-left:3px solid var(--s1);
+  border-bottom:1px solid var(--line-strong);
+}
+.det-cmp{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.det-cmp span{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;padding:3px 8px;font-size:11.6px;
+}
+.det-snap-link{
+  display:inline-flex;align-items:center;gap:4px;
+  color:var(--s1);font-weight:600;text-decoration:none;
+  padding:2px 8px;border-radius:6px;
+  background:var(--callout-bg);margin-left:6px;
+}
+.det-snap-link:hover{text-decoration:underline}
+
+/* Fixed-Track Diverging Alpha Bars in #symTbl */
+.alpha-cell{display:inline-flex;align-items:center;justify-content:flex-end;gap:9px}
+.div-track{
+  display:inline-block;width:58px;height:8px;
+  background:var(--grid);border-radius:999px;
+  position:relative;flex-shrink:0;overflow:hidden;
+}
+.div-zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--ink3);opacity:.55}
+.div-bar{position:absolute;top:0;bottom:0}
+.div-bar.pos{left:50%;background:var(--pos);border-radius:0 999px 999px 0}
+.div-bar.neg{right:50%;background:var(--neg);border-radius:999px 0 0 999px}
+
+.dash{color:var(--ink3);opacity:.48}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.sm{color:var(--ink2);font-size:11.5px}
+
+/* Methodology Collapsible */
+details.meth-box summary{
+  list-style:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:14.5px;font-weight:720;user-select:none;
+}
+details.meth-box summary::-webkit-details-marker{display:none}
+details.meth-box summary::after{
+  content:'Show ▸';font-size:11.8px;font-weight:600;color:var(--ink2);
+  background:var(--pill-bg);padding:3px 10px;border-radius:999px;
+  transition:color .15s;
+}
+details.meth-box summary:hover::after{color:var(--ink)}
+details.meth-box[open] summary::after{content:'Hide ▾'}
+details.meth-box[open] ul.meth{margin-top:12px}
+.meth{color:var(--ink2);font-size:12.6px;line-height:1.58;padding-left:18px;margin:6px 0 0;max-width:960px}
+.meth li{margin-bottom:7px}
+</style>
+</head>
+<body>
+<main>
+  <div class="hdr">
+    <div class="hdr-top">
+      <div>
+        <h1>Portfolio Decision &amp; Counterfactual Analysis</h1>
+        <p class="asof">__ASOF__ · __RECON__</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" title="Toggle light / dark theme" aria-label="Toggle theme">☾</button>
+    </div>
+    <details class="lead-box">
+      <summary>How decisions are evaluated (Portfolio-Freeze Counterfactual)</summary>
+      <p class="lead" id="leadDesc"></p>
+    </details>
+  </div>
+
+  <div class="callout" id="tradeOnlyBanner" style="display:none;margin:0 0 16px;border-left-color:var(--gold)">
+    <b>Trade-only mode:</b> cash balances, deposits, and margin interest were not present in the broker export. Implied external funding flows are reconstructed from trade outflows and margin interest modeling is disabled.
+  </div>
+
+  <!-- Sticky Global Counterfactual & Unit Switcher -->
+  <div class="ctrl-bar" id="ctrlBar">
+    <div class="ctrl-grp">
+      <span class="ctrl-lab">1× Counterfactual</span>
+      <div class="seg" id="segCF">
+        <button data-v="ndx" class="on">Nasdaq-100</button>
+        <button data-v="spx">S&amp;P 500</button>
+        <button data-v="rf">Risk-Free</button>
+        <button data-v="cash">Cash (0%)</button>
+      </div>
+    </div>
+    <div class="ctrl-grp">
+      <span class="ctrl-lab">Units</span>
+      <div class="seg" id="segUnit">
+        <button data-v="base" id="unitBaseBtn" class="on">Base</button>
+        <button data-v="pts">% pts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Headline KPIs -->
+  <div class="tiles" id="heroTiles"></div>
+
+  <!-- Section 1: Exact Attribution Waterfall -->
+  <h2 class="sec first-sec" id="sec1Title"><span class="sec-num">01</span><span>Where the Gap vs. Benchmark Actually Came From</span></h2>
+  <div class="card">
+    <h3 id="wfTitle">Exact Decision Attribution Waterfall</h3>
+    <svg id="wfChart" width="100%" height="315"></svg>
+    <div class="tip" id="wfTip"></div>
+  </div>
+
+  <!-- Section 2: Hindsight Alpha vs Live Path -->
+  <h2 class="sec"><span class="sec-num">02</span><span>Hindsight Decision Path vs. Live Performance</span></h2>
+  <p class="sec-sub" id="pathSub"></p>
+  <div class="card">
+    <div class="legend" id="pathLegend"></div>
+    <svg id="pathChart" width="100%" height="325" style="cursor:pointer"></svg>
+    <div class="tip" id="pathTip"></div>
+    <div id="dayp"></div>
+  </div>
+
+  <!-- Section 3: Skill Progression -->
+  <h2 class="sec"><span class="sec-num">03</span><span>Are Your Decisions Getting Better? (Phases &amp; Rolling Skill)</span></h2>
+  <p class="sec-sub" id="sec3Sub"></p>
+  <div class="grid3" id="phaseCards"></div>
+  <div class="grid2">
+    <div class="card">
+      <h3 id="moTitle">Monthly Decision Impact</h3>
+      <p class="note">Net impact of each month's active trades (buys, sales, shorts, options, intraday, FX on cash/debt, fees).</p>
+      <svg id="moChart" width="100%" height="248"></svg>
+      <div class="tip" id="moTip"></div>
+    </div>
+    <div class="card">
+      <h3>Rolling 20-Move Decision Efficiency</h3>
+      <p class="note">Dashed line = 50% breakeven; dotted early segment = warm-up (&lt;20 moves). Green = adding value; red = detracting.</p>
+      <svg id="rollChart" width="100%" height="248"></svg>
+      <div class="tip" id="rollTip"></div>
+    </div>
+  </div>
+
+  <!-- Section 4: Leverage Regimes & Option Exit Timing -->
+  <h2 class="sec" id="sec4Title"><span class="sec-num">04</span><span>Decisions by Pre-Trade Leverage Regime &amp; Option Exit Timing</span></h2>
+  <div class="grid2" id="sec4Grid">
+    <div class="card">
+      <h3>Decision Quality by Pre-Trade Gross Leverage</h3>
+      <p class="note">Bucketed by <b>pre-trade</b> gross leverage before each day's orders execute (no post-trade bucketing bias).</p>
+      <table id="levTbl"><thead><tr><th class="l">Pre-Trade Regime</th><th>Moves</th><th>Pre-Lev</th><th>Hit Rate</th><th>Efficiency</th><th>Net Impact</th></tr></thead><tbody></tbody></table>
+      <div class="flex-spacer"></div>
+      <div class="callout" id="levCallout"></div>
+    </div>
+    <div class="card" id="optCard">
+      <h3>Tactical Option Exit Timing (Audit)</h3>
+      <p class="note" id="optNote">Option P&amp;L is credited 100% on entry. Grouped by exit event (date &amp; option): actual proceeds vs. holding to expiry/__END__ (same close-date FX).</p>
+      <div class="scroll" style="max-height:270px">
+        <table id="optTbl"><thead><tr><th class="l">Date</th><th class="l">Option</th><th id="optRealHdr">Realized</th><th id="optExpHdr">vs. Expiry</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="flex-spacer"></div>
+      <div class="callout" id="optCallout"></div>
+    </div>
+  </div>
+
+  <!-- Section 5: Stock-Level Decision Alpha -->
+  <h2 class="sec"><span class="sec-num">05</span><span>Stock-Level Decision Impact (Buy Timing vs. Sale Timing vs. Options &amp; Intraday)</span></h2>
+  <p class="sec-sub" id="symSub"></p>
+  <div class="card">
+    <h3 id="symTitle">Stock-Level Decision Impact — Portfolio-Freeze Counterfactual</h3>
+    <p class="note" id="symNote"></p>
+    <div class="scroll">
+      <table id="symTbl"><thead><tr>
+        <th class="l sort" data-sk="label">Company / Ticker</th>
+        <th class="l sort" data-sk="theme">Theme / Type</th>
+        <th class="l sort" data-sk="loc">Location</th>
+        <th class="sort" data-sk="buy" id="thSymBuy">Buys</th>
+        <th class="sort" data-sk="sale" id="thSymSale">Sales</th>
+        <th class="sort" data-sk="short" id="thSymShort">Shorts</th>
+        <th class="sort" data-sk="opt" id="thSymOpt">Options</th>
+        <th class="sort" data-sk="intraday" id="thSymIntra">Intraday</th>
+        <th class="sort" data-sk="tot_base" id="symTotHdr">Total Impact</th>
+        <th class="sort" data-sk="tot_pts" title="Time-weighted by trade-day NAV; early smaller-NAV trades carry higher percentage-point weight and can differ in sign from cumulative currency totals">Total % pts</th>
+      </tr></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+  </div>
+
+  <!-- Section 6: Full Daily Decision Ledger -->
+  <h2 class="sec"><span class="sec-num">06</span><span>Full Daily Decision Ledger (<span id="nMoves"></span> Active Days)</span></h2>
+  <p class="sec-sub">Every active trading day with exact 7-bucket attribution (<code>Buys + Sales + Shorts + Options + Intraday + FX + Fees = Net Impact</code>). Click any row to compare <b>all 4 counterfactuals side-by-side</b>; click column headers to rank.</p>
+  <div class="card">
+    <div class="card-hdr">
+      <div>
+        <h3 id="ledgerTitle">Daily Decision Ledger</h3>
+        <p class="note" id="ledgerNote" style="margin-bottom:0"></p>
+      </div>
+      <div class="seg" id="segLedger">
+        <button data-v="ndx" class="on">Nasdaq-100</button>
+        <button data-v="spx">S&amp;P 500</button>
+        <button data-v="rf">Risk-Free</button>
+        <button data-v="cash">Cash (0%)</button>
+      </div>
+    </div>
+    <div class="scroll" style="max-height:550px">
+      <table id="dayTbl"><thead><tr>
+        <th class="l sort" data-dk="d">Date</th>
+        <th class="l">Headline Activity</th>
+        <th class="sort" data-dk="pre_lev">Pre-Lev</th>
+        <th class="sort" data-dk="buy">Buys</th>
+        <th class="sort" data-dk="sale">Sales</th>
+        <th class="sort" data-dk="short">Shorts</th>
+        <th class="sort" data-dk="opt">Opt</th>
+        <th class="sort" data-dk="intraday">Intra</th>
+        <th class="sort" data-dk="fx">FX</th>
+        <th class="sort" data-dk="fees">Fees</th>
+        <th class="sort" data-dk="score">Net Impact</th>
+        <th class="sort" data-dk="eval" id="dayEvalHdr">Hindsight</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <!-- Methodology (Collapsible) -->
+  <div class="card" style="margin-top:26px">
+    <details class="meth-box">
+      <summary>Methodology &amp; Accounting Rules</summary>
+      <ul class="meth" id="methList"></ul>
+    </details>
+  </div>
+</main>
+
+<script>
+const D = __DATA__;
+const CUR = D.currency || {code: 'USD', symbol: '$', position: 'prefix', space: false, decimals: 0, active_day_thresh: 100};
+const BM = D.benchmarks || {};
+const SD = D.shared_days || [];
+const PL = D.picks_vs_lev || {};
+let CF = 'ndx';
+let unit = 'base';
+let selIdx = -1;
+
+const CF_KEYS = ['ndx', 'spx', 'rf', 'cash'];
+const curCF = () => D.cf[CF];
+const getEff = o => unit === 'base' ? (o.eff_base ?? o.decision_eff_base ?? o.eff ?? o.decision_eff) : (o.eff_pts ?? o.decision_eff_pts ?? o.eff ?? o.decision_eff);
+const getHit = o => unit === 'base' ? (o.hit_base ?? o.active_hit_base ?? o.hit ?? o.active_hit) : (o.hit_pts ?? o.active_hit_pts ?? o.hit ?? o.active_hit);
+const getPayoff = o => unit === 'base' ? (o.payoff_base ?? o.payoff_ratio) : (o.payoff_pts ?? o.payoff_ratio);
+
+const MO_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD = d => { const p = d.split('-'); return (+p[2]) + ' ' + MO_SHORT[+p[1]-1]; };
+const sgn = x => x > 1e-9 ? '+' : x < -1e-9 ? '−' : '';
+
+function wrapCur(numStr, prefixSign) {
+  const sp = CUR.space ? ' ' : '';
+  const body = CUR.position === 'suffix' ? (numStr + sp + CUR.symbol) : (CUR.symbol + sp + numStr);
+  return prefixSign + body;
+}
+const fmtMoney = (x, signed=true) => {
+  const a = Math.abs(Math.round(x));
+  if (a === 0) return wrapCur('0', '');
+  const p = signed ? (x > 0.5 ? '+' : x < -0.5 ? '−' : '') : (x < -0.5 ? '−' : '');
+  return wrapCur(a.toLocaleString('en-US'), p);
+};
+const fmtMoneyK = (x, signed=true) => {
+  const a = Math.abs(x);
+  if (a < 0.5) return wrapCur('0', '');
+  const p = signed ? (x > 0.5 ? '+' : x < -0.5 ? '−' : '') : (x < -0.5 ? '−' : '');
+  if (a >= 10000) {
+    const k = a / 1000;
+    const ks = (Math.abs(k - Math.round(k)) < 0.05 ? Math.round(k) : k.toFixed(1)) + 'k';
+    return wrapCur(ks, p);
+  }
+  return fmtMoney(x, signed);
+};
+const fmtMoneyCompact = x => {
+  const a = Math.abs(x);
+  if (a < 1) return '';
+  const p = x > 0 ? '+' : '−';
+  if (a >= 1000) {
+    const k = a / 1000;
+    const ks = (k >= 10 || Math.abs(k - Math.round(k)) < 0.05 ? Math.round(k) : k.toFixed(1)) + 'k';
+    return wrapCur(ks, p);
+  }
+  return wrapCur(String(Math.round(a)), p);
+};
+const fmtPts = (x, dec=1) => (Math.abs(x) < 0.05 ? '0.0' : sgn(x) + Math.abs(x).toFixed(dec)) + ' % pts';
+const fmtPtsShort = (x, dec=1) => (Math.abs(x) < 0.05 ? '0.0' : sgn(x) + Math.abs(x).toFixed(dec)) + ' pts';
+const fmtPct = (x, dec=1) => x == null ? '–' : (Math.abs(x) < 1e-6 ? '0.0%' : sgn(x) + (Math.abs(x)*100).toFixed(dec) + '%');
+const fmtVal = (e, p) => unit === 'base' ? fmtMoney(e, true) : fmtPtsShort(p);
+const cls = x => x > 1e-6 ? 'pos' : x < -1e-6 ? 'neg' : '';
+const clsPts = x => Math.abs(x) < 0.05 ? '' : (x > 0 ? 'pos' : 'neg');
+
+function niceScale(minVal, maxVal, targetTicks=4, padFrac=0.12) {
+  let lo = Math.min(minVal, 0), hi = Math.max(maxVal, 0);
+  const rawSpan = Math.max(hi - lo, 1e-6);
+  if (minVal < 0) lo -= rawSpan * padFrac;
+  if (maxVal > 0) hi += rawSpan * padFrac;
+  const rawStep = (hi - lo) / targetTicks;
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  let step = mag;
+  for (const mult of [1, 2, 2.5, 5, 10]) {
+    if (mult * mag >= rawStep * 0.85) { step = mult * mag; break; }
+  }
+  const tickMin = Math.floor(lo / step) * step;
+  const tickMax = Math.ceil(hi / step) * step;
+  const ticks = [];
+  const n = Math.min(12, Math.round((tickMax - tickMin) / step));
+  for (let i = 0; i <= n; i++) {
+    const v = Math.round((tickMin + i * step) / step) * step;
+    ticks.push(Math.abs(v) < 1e-9 ? 0 : v);
+  }
+  return { mn: tickMin, mx: tickMax, ticks, step };
+}
+
+function placeTip(tip, clientX, clientY, preferTop=null) {
+  const card = tip.parentElement.getBoundingClientRect();
+  tip.style.display = 'block';
+  const tw = tip.offsetWidth || 240, th = tip.offsetHeight || 90;
+  let left = clientX - card.left + 16;
+  if (left + tw > card.width - 10) left = Math.max(10, clientX - card.left - tw - 16);
+  let top = preferTop !== null ? preferTop : (clientY - card.top - th / 2);
+  top = Math.max(10, Math.min(top, card.height - th - 10));
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+
+// Initialize dynamic currency & benchmark controls
+if (D.trade_only) document.getElementById('tradeOnlyBanner').style.display = 'block';
+document.getElementById('unitBaseBtn').textContent = `${CUR.symbol} ${CUR.code}`;
+document.getElementById('nMoves').textContent = D.cf.ndx.summary.n_moves;
+['thSymBuy', 'thSymSale', 'thSymShort', 'thSymOpt', 'thSymIntra'].forEach((id, i) => {
+  const labels = ['Buys', 'Sales', 'Shorts', 'Options', 'Intraday'];
+  document.getElementById(id).textContent = `${labels[i]} ${CUR.symbol}`;
+});
+document.getElementById('optRealHdr').textContent = `Realized ${CUR.symbol}`;
+document.getElementById('optExpHdr').textContent = `vs. Expiry ${CUR.symbol}`;
+
+['segCF', 'segLedger'].forEach(id => {
+  document.querySelectorAll(`#${id} button`).forEach(btn => {
+    const k = btn.dataset.v;
+    const b = D.cf[k];
+    if (!b) return;
+    if (id === 'segCF') {
+      btn.textContent = k === 'cash' ? b.name : `${b.name} (${CUR.symbol})`;
+    } else {
+      btn.textContent = k === 'rf' ? (BM.rf?.short || 'Risk-Free') : b.name;
+    }
+  });
+});
+
+document.getElementById('leadDesc').innerHTML =
+  `<b>1× equity trades</b> (when net free cash &gt; 0) are benchmarked against your selected <b>1× ${CUR.code} counterfactual</b> (<b>${D.cf.ndx.name}</b>, <b>${D.cf.spx.name}</b>, <b>${D.cf.rf.name}</b>, or <b>Cash 0%</b>). ` +
+  `<b>Margin-funded trades above 1×</b> (when net free cash ≤ 0) are evaluated against their <b>margin debit interest cost</b> (with short-sale proceeds locked as collateral). ` +
+  `Switching the counterfactual updates your 1× cash phase, deposits into margin, and final gap — while continuous margin-only days remain identical because borrowing cost is independent of the 1× benchmark. ` +
+  `Stocks freeze to <b>__END__</b>, options use pro-rata Weighted Average Cost exit matching, and every waterfall and table row sums with exact zero rounding drift.`;
+
+document.getElementById('sec3Sub').innerHTML =
+  `<b>Decision efficiency</b> = <code>Σ(positive decisions) ÷ Σ|all decisions|</code> (50% = breakeven, &gt;50% = active trading is adding value; automatically synced to <b>${CUR.code}</b> or <b>percentage points (% pts)</b>). Invariant to quiet days.`;
+
+document.getElementById('symNote').innerHTML =
+  `Click any column header to sort. Every row satisfies <code>Buys + Sales + Shorts + Options + Intraday = Total ${CUR.symbol}</code> and every column footer matches Section 1 identically. <b>Total % pts</b> is time-weighted by trade-day NAV (early smaller-NAV trades carry higher percentage-point weight and can differ in sign from cumulative ${CUR.code}).`;
+
+if (!D.has_options || !D.opt_timing || !D.opt_timing.rows.length) {
+  document.getElementById('optCard').style.display = 'none';
+  document.getElementById('sec4Grid').style.gridTemplateColumns = '1fr';
+  document.querySelector('#sec4Title span:last-child').textContent = 'Decisions by Pre-Trade Leverage Regime';
+} else if (D.has_bs_option_marks) {
+  document.getElementById('optNote').innerHTML += ' <i>Note: daily option marks between broker trade dates are Black-Scholes IV estimates.</i>';
+}
+
+document.getElementById('methList').innerHTML = `
+  <li><b>Portfolio-Freeze Counterfactual (1× Equity vs. Margin Debt):</b> Your benchmark is a <b>1× unlevered ${CUR.code} Total-Return counterfactual</b> — <b>${D.cf.ndx.name}</b> (<code>${D.cf.ndx.ticker}</code>), <b>${D.cf.spx.name}</b> (<code>${D.cf.spx.ticker}</code>), <b>${D.cf.rf.name}</b> (<code>${D.cf.rf.ticker}</code>), or <b>Cash (0%)</b>. When net free cash &gt; 0, positive balances convert cleanly into ${CUR.code} benchmark units (zero foreign-FX drift, exact geometric compounding across option checkpoints). When net free cash ≤ 0, borrowed trades above 1× are evaluated against calibrated margin debit rates.</li>
+  <li><b>Short-sale collateral lockup:</b> Short-stock market value is locked as collateral (<code>free_cash[c] = cash[c] − short_mv[c]</code>) and never offsets margin debit balances.</li>
+  <li><b>${CUR.code}-basis stock attribution, Intraday &amp; FX on cash/debt:</b> Stock buys, sales, shorts, options, and same-day round-trip intraday trades are measured in ${CUR.code} terms, while <b>FX cash/debt</b> isolates net currency funding effects and interest-rate carry differentials. Multi-leg carry is allocated via order-independent exact Shapley attribution.</li>
+  <li><b>Differentiated freeze, Weighted Average Cost options &amp; Fees (incl. carry):</b> Stocks freeze to <b>__END__</b>; options use pro-rata Weighted Average Cost exit matching with option commissions separated cleanly into <b>Fees (incl. carry)</b> alongside stock/FX commissions, transaction taxes, and carry to <b>__END__</b>.</li>
+  <li><b>Active-day thresholds &amp; exact conservation:</b> Non-trade items split cleanly into <b>Dividends</b> (benchmark-invariant), <b>Cash/Dep time</b>, and <b>Borrow &amp; int.</b> (benchmark-invariant). <b>Active Hit Rate &amp; Payoff</b> filter out quiet days below <b>${fmtMoney(D.cf.ndx.summary.hit_thresh_base, false)}</b> (in ${CUR.code} mode) or <b>${D.cf.ndx.summary.hit_thresh_pts} % pts</b> (in % pts mode). In <code>% pts</code> mode, <b>TWR scaling*</b> separates time-weighted dilution from external deposits/withdrawals.</li>`;
+
+// Theme toggle + sticky scroll shadow
+const themeBtn = document.getElementById('themeToggle');
+const isDarkNow = () => {
+  const t = document.documentElement.dataset.theme;
+  if (t) return t === 'dark';
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+};
+const syncThemeIcon = () => { themeBtn.textContent = isDarkNow() ? '☀' : '☾'; };
+themeBtn.onclick = () => {
+  document.documentElement.dataset.theme = isDarkNow() ? 'light' : 'dark';
+  syncThemeIcon();
+};
+syncThemeIcon();
+
+const ctrlBar = document.getElementById('ctrlBar');
+window.addEventListener('scroll', () => {
+  ctrlBar.classList.toggle('scrolled', window.scrollY > 120);
+}, {passive: true});
+
+// ---------- Hero KPIs
+function renderHero() {
+  const B = curCF(), SUM = B.summary, extB = B.ext_breakdown;
+  const phases = SUM.phases || [];
+  const firstPhase = phases[0] || {name: 'Start', score_base: 0, score: 0, eff_base: 0.5, eff_pts: 0.5};
+  const endPhase = phases[phases.length - 1] || firstPhase;
+  const endEff = getEff(endPhase), firstEff = getEff(firstPhase);
+  const ovEff = getEff(SUM), ovHit = getHit(SUM), ovPay = getPayoff(SUM);
+  const trendDir = endEff >= firstEff ? 'up from' : 'down from';
+
+  const gapNum = unit === 'base' ? SUM.final_eval_base : SUM.final_eval;
+  const gapVal = unit === 'base' ? fmtMoney(SUM.final_eval_base) : fmtPtsShort(SUM.final_eval);
+  const gapSub = unit === 'base'
+    ? `NAV ${fmtMoney(PL.nav, false)} vs ${fmtMoney(B.bench_val_end, false)} in 1× ${B.name}`
+    : `Actual ${fmtPct(PL.act)} vs 1× ${B.name} ${fmtPct(B.bench_ret)}`;
+
+  const actNum = unit === 'base' ? SUM.sum_moves_base : SUM.sum_moves;
+  const actVal = unit === 'base' ? fmtMoney(SUM.sum_moves_base) : fmtPtsShort(SUM.sum_moves);
+  const wfP = B.waterfall_pts;
+  const twrP = (wfP.find(x => x.label.startsWith('TWR')) || {val: 0}).val;
+  const actSub = unit === 'base'
+    ? `Divs ${fmtMoney(extB.div_base)} · Cash/Dep ${fmtMoney(extB.cash_dep_base)} · Borrow/int ${fmtMoney(extB.borrow_int_base)}`
+    : `Non-trade ${fmtPtsShort(SUM.sum_ext - twrP)} · TWR scaling ${fmtPtsShort(twrP)}`;
+
+  const endNum = unit === 'base' ? endPhase.score_base : endPhase.score;
+  const tone = x => x > 1e-6 ? 't-pos' : x < -1e-6 ? 't-neg' : 't-neu';
+
+  const tiles = [
+    [
+      `${CF==='cash'?'Net P&L vs. Deposits':'Gap vs. 1× ' + B.name} (__END__)`,
+      `<div class="v"><span class="${cls(gapNum)}">${gapVal}</span></div>`,
+      gapSub,
+      tone(gapNum),
+    ],
+    [
+      'Active Decisions Total',
+      `<div class="v"><span class="${cls(actNum)}">${actVal}</span></div>`,
+      actSub,
+      tone(actNum),
+    ],
+    [
+      'Leverage &amp; Financing (Bridge)',
+      `<div class="v v-pair"><span class="${cls(PL.lev_drag)}">${fmtPtsShort(PL.lev_drag*100)}</span><span class="sm">lev ·</span><span class="${cls(PL.fin_drag)}">${fmtPtsShort(PL.fin_drag*100)}</span><span class="sm">fin</span></div>`,
+      `1× picks <b class="${cls(PL.pick_1x)}">${fmtPct(PL.pick_1x)}</b> (sel ${fmtPtsShort((CF==='spx' && PL.sel_alpha_spx!=null ? PL.sel_alpha_spx : PL.sel_alpha)*100)} vs ${CF==='spx'?(BM.spx?.short||'SPX'):(BM.ndx?.short||'NDX')})`,
+      tone(PL.lev_drag + PL.fin_drag),
+    ],
+    [
+      `Recent Phase (${endPhase.name.split(' (')[0]})`,
+      `<div class="v"><span class="${cls(endNum)}">${unit==='base'?fmtMoney(endPhase.score_base):fmtPtsShort(endPhase.score)}</span></div>`,
+      `Efficiency <b>${(endEff*100).toFixed(1)}%</b>${phases.length > 1 ? ` (${trendDir} ${(firstEff*100).toFixed(0)}% in ${firstPhase.name.split(' (')[0]})` : ''}`,
+      tone(endNum),
+    ],
+    [
+      `Active Hit Rate (${unit==='base'?CUR.symbol:'% pts'})`,
+      `<div class="v"><span class="${ovHit>=0.5?'pos':'neg'}">${(ovHit*100).toFixed(1)}%</span></div>`,
+      `${unit==='base'?`${SUM.hit_w_base}/${SUM.hit_n_base}d ≥ ${fmtMoney(SUM.hit_thresh_base,false)}`:`${SUM.hit_w_pts}/${SUM.hit_n_pts}d ≥ ${SUM.hit_thresh_pts} pts`} · Eff ${(ovEff*100).toFixed(1)}% · <b class="${ovPay>=1?'pos':'neg'}">${ovPay.toFixed(2)}×</b>`,
+      ovHit >= 0.5 ? 't-pos' : 't-neg',
+    ],
+  ];
+
+  document.getElementById('heroTiles').innerHTML = tiles
+    .map(([k, v, s, t]) => `<div class="tile ${t}"><div class="k">${k}</div>${v}<div class="s">${s}</div></div>`)
+    .join('');
+}
+
+// ---------- 1. Waterfall Chart
+function renderWaterfall() {
+  const B = curCF();
+  const svg = document.getElementById('wfChart'), tip = document.getElementById('wfTip');
+  const data = unit === 'base' ? B.waterfall_base : B.waterfall_pts;
+  document.querySelector('#sec1Title span:last-child').textContent = CF === 'cash'
+    ? 'Where Your Net P&L vs. Cash (0%) Actually Came From'
+    : `Where the Gap vs. 1× ${B.name} Actually Came From`;
+  document.getElementById('wfTitle').textContent = `Exact Decision Attribution Waterfall — vs. 1× ${B.name} (${unit==='base'?CUR.code:'% pts'})`;
+  const W = svg.clientWidth || 980, H = 315, m = {l: 64, r: 16, t: 28, b: 50};
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  let run = 0;
+  const bars = data.map(d => {
+    if (d.kind === 'base' || d.kind === 'total') {
+      const y0 = 0, y1 = d.val;
+      if (d.kind === 'base') run = d.val;
+      return {...d, y0, y1};
+    }
+    const y0 = run, y1 = run + d.val;
+    run = y1;
+    return {...d, y0, y1};
+  });
+  const vals = bars.flatMap(b => [b.y0, b.y1, 0]);
+  const sc = niceScale(Math.min(...vals), Math.max(...vals), 4, 0.16);
+  const Y = v => m.t + (sc.mx - v) / (sc.mx - sc.mn) * (H - m.t - m.b);
+  const stepX = (W - m.l - m.r) / bars.length;
+  const bw = Math.min(44, stepX * 0.60);
+
+  let html = `<defs>
+    <linearGradient id="wfPos" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--pos)" stop-opacity=".95"/><stop offset="100%" stop-color="var(--pos)" stop-opacity=".70"/></linearGradient>
+    <linearGradient id="wfNeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--neg)" stop-opacity=".75"/><stop offset="100%" stop-color="var(--neg)" stop-opacity=".95"/></linearGradient>
+    <linearGradient id="wfExt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--gold)" stop-opacity=".92"/><stop offset="100%" stop-color="var(--gold)" stop-opacity=".68"/></linearGradient>
+    <linearGradient id="wfTotPos" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--s1)" stop-opacity=".96"/><stop offset="100%" stop-color="var(--s1)" stop-opacity=".72"/></linearGradient>
+    <linearGradient id="wfTotNeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--slate)" stop-opacity=".94"/><stop offset="100%" stop-color="var(--slate)" stop-opacity=".72"/></linearGradient>
+  </defs>`;
+
+  sc.ticks.forEach(v => {
+    const yy = Y(v);
+    if (v === 0) return;
+    html += `<line x1="${m.l}" x2="${W-m.r}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--grid)" stroke-dasharray="2 3"/>`;
+    html += `<text x="${m.l-9}" y="${(yy+3.8).toFixed(1)}" text-anchor="end">${unit==='base'?fmtMoneyK(v,true):(v>0?'+':'')+Math.round(v)}</text>`;
+  });
+  const y0 = Y(0);
+  html += `<line x1="${m.l}" x2="${W-m.r}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--ink3)" stroke-opacity=".55" stroke-width="1.1"/>`;
+  html += `<text x="${m.l-9}" y="${(y0+3.8).toFixed(1)}" text-anchor="end" style="font-weight:600">${unit==='base'?fmtMoney(0,false):'0'}</text>`;
+
+  bars.forEach((b, i) => {
+    const cx = m.l + stepX * (i + 0.5), x = cx - bw / 2;
+    const top = Math.min(Y(b.y0), Y(b.y1)), bot = Math.max(Y(b.y0), Y(b.y1)), h = Math.max(2.5, bot - top);
+    const fill = b.kind === 'total' ? (b.val >= 0 ? 'url(#wfTotPos)' : 'url(#wfTotNeg)')
+               : b.kind === 'ext' ? 'url(#wfExt)'
+               : b.val >= 0 ? 'url(#wfPos)' : 'url(#wfNeg)';
+    if (i > 0 && b.kind !== 'total') {
+      const px = m.l + stepX * (i - 0.5) + bw / 2;
+      html += `<line x1="${px.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(b.y0).toFixed(1)}" y2="${Y(b.y0).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="2.5 2.5" stroke-opacity=".48"/>`;
+    }
+    const lbl = unit === 'base' ? fmtMoneyK(b.val, true) : (b.val >= 0 ? '+' : '−') + Math.abs(b.val).toFixed(1);
+    let ty = b.y1 >= b.y0 ? top - 7 : bot + 13;
+    ty = Math.max(m.t - 6, Math.min(ty, H - m.b - 3));
+    const vCol = b.kind === 'total' ? 'var(--ink)' : b.kind === 'ext' ? 'var(--gold)' : b.val >= 0 ? 'var(--pos)' : 'var(--neg)';
+
+    html += `<g class="wf-bar" data-i="${i}">`;
+    html += `<rect x="${(cx - stepX/2).toFixed(1)}" y="${m.t}" width="${stepX.toFixed(1)}" height="${H-m.t-m.b}" fill="transparent"/>`;
+    html += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}"/>`;
+    html += `<text class="val" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" style="fill:${vCol}">${lbl}</text>`;
+    html += `</g>`;
+
+    const words = b.label.split(' ');
+    if (words.length > 1 && stepX < 88) {
+      html += `<text class="wfl" x="${cx.toFixed(1)}" y="${H-24}" text-anchor="middle">${words[0]}</text>`;
+      html += `<text class="wfl" x="${cx.toFixed(1)}" y="${H-11}" text-anchor="middle">${words.slice(1).join(' ')}</text>`;
+    } else {
+      html += `<text class="wfl" x="${cx.toFixed(1)}" y="${H-16}" text-anchor="middle">${b.label}</text>`;
+    }
+  });
+  svg.innerHTML = html;
+
+  svg.querySelectorAll('.wf-bar').forEach(g => {
+    g.onmousemove = e => {
+      svg.classList.add('has-hover');
+      svg.querySelectorAll('.wf-bar.active').forEach(x => x.classList.remove('active'));
+      g.classList.add('active');
+      const b = bars[+g.dataset.i];
+      tip.innerHTML =
+        `<div class="tip-title"><span>${b.label}</span><span class="sm">${b.kind==='total'?'Total':b.kind==='base'?'Start':b.kind==='ext'?'External':'Active'}</span></div>` +
+        `<div class="tip-row"><span>Impact</span><b class="${cls(b.val)}">${unit==='base'?fmtMoney(b.val):fmtPts(b.val)}</b></div>` +
+        (b.kind === 'delta' || b.kind === 'ext' ? `<div class="tip-row"><span>Running total</span><b>${unit==='base'?fmtMoney(b.y1):fmtPts(b.y1)}</b></div>` : '') +
+        (b.detail ? `<div class="tip-foot">${b.detail}</div>` : '');
+      placeTip(tip, e.clientX, e.clientY);
+    };
+    g.onmouseleave = () => {
+      svg.classList.remove('has-hover');
+      g.classList.remove('active');
+      tip.style.display = 'none';
+    };
+  });
+}
+
+// ---------- 2. Trajectory Chart + Clickable Day Inspector
+function renderPathChart() {
+  const B = curCF(), TL = B.timeline;
+  const phases = B.summary.phases || [];
+  const svg = document.getElementById('pathChart'), tip = document.getElementById('pathTip');
+  document.getElementById('pathSub').innerHTML = `The <b>blue area</b> shows where you would finish on <b>__END__</b> vs. <b>1× ${B.name}</b> if you stopped trading stocks on that date (positive free cash in ${B.name}; debt accruing margin interest with short-sale collateral locked; options matched to exit). The <b>amber dashed line</b> is your live mark-to-market ${CF==='cash'?'P&amp;L vs. deposits':'gap vs. 1× ' + B.name} on that date. Click any day to inspect its trades and full portfolio.`;
+  document.getElementById('pathLegend').innerHTML =
+    `<span><i class="swatch-solid"></i>Hindsight delta vs. 1× ${B.name} (if stopped stocks here → __END__)</span>` +
+    `<span><i class="swatch-dash"></i>Live delta vs. 1× ${B.name} (mark-to-market)</span>`;
+
+  const W = svg.clientWidth || 960, H = 325, m = {l: 64, r: 16, t: 32, b: 28};
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const evs = TL.map(t => unit === 'base' ? t.eval_base : t.eval);
+  const lvs = TL.map(t => unit === 'base' ? t.live_base : t.live);
+  const xs = TL.map(t => Date.parse(t.d + 'T00:00:00Z'));
+  const t0 = xs[0], t1 = Math.max(xs[xs.length - 1], t0 + 86400000);
+  const sc = niceScale(Math.min(...evs, ...lvs, 0), Math.max(...evs, ...lvs, 0), 5, 0.08);
+
+  const X = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r);
+  const Y = v => m.t + (sc.mx - v) / (sc.mx - sc.mn) * (H - m.t - m.b);
+  const y0 = Y(0);
+  const zeroPct = Math.max(0, Math.min(100, ((y0 - m.t) / (H - m.t - m.b)) * 100));
+
+  let html = `<defs>
+    <linearGradient id="pathAreaGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${m.t}" x2="0" y2="${H-m.b}">
+      <stop offset="0%" stop-color="var(--s1)" stop-opacity=".24"/>
+      <stop offset="${zeroPct.toFixed(1)}%" stop-color="var(--s1)" stop-opacity=".02"/>
+      <stop offset="100%" stop-color="var(--s1)" stop-opacity=".22"/>
+    </linearGradient>
+  </defs>`;
+
+  // Dynamic phase bands
+  if (phases.length >= 2) {
+    phases.forEach((ph, idx) => {
+      const px0 = idx === 0 ? m.l : Math.max(m.l, Math.min(W - m.r, X(Date.parse(ph.start + 'T00:00:00Z'))));
+      const px1 = idx === phases.length - 1 ? (W - m.r) : Math.max(m.l, Math.min(W - m.r, X(Date.parse(phases[idx + 1].start + 'T00:00:00Z'))));
+      const isLast = idx === phases.length - 1;
+      const pv = unit === 'base' ? ph.score_base : ph.score;
+      const pcol = pv >= 0 ? 'var(--pos)' : 'var(--neg)';
+      if (idx === 0) html += `<rect x="${px0.toFixed(1)}" y="${m.t}" width="${Math.max(0, px1 - px0).toFixed(1)}" height="${H-m.t-m.b}" fill="var(--ink)" fill-opacity=".018"/>`;
+      if (isLast) html += `<rect x="${px0.toFixed(1)}" y="${m.t}" width="${Math.max(0, px1 - px0).toFixed(1)}" height="${H-m.t-m.b}" fill="${pcol}" fill-opacity=".04"/>`;
+      if (idx > 0) html += `<line x1="${px0.toFixed(1)}" x2="${px0.toFixed(1)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line-strong)" stroke-dasharray="3 4"/>`;
+      const lbl = ph.name.split(' (')[0];
+      const txt = isLast ? `${lbl} (${fmtVal(ph.score_base, ph.score)})` : lbl;
+      html += `<text x="${((px0 + px1) / 2).toFixed(1)}" y="18" text-anchor="middle" style="font-size:10.5px;font-weight:${isLast?650:600};fill:${isLast?pcol:'var(--ink3)'}">${txt}</text>`;
+    });
+  }
+
+  sc.ticks.forEach(v => {
+    const yy = Y(v);
+    if (v === 0) return;
+    html += `<line x1="${m.l}" x2="${W-m.r}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--grid)" stroke-dasharray="2 3"/>`;
+    html += `<text x="${m.l-9}" y="${(yy+3.8).toFixed(1)}" text-anchor="end">${unit==='base'?fmtMoneyK(v,true):(v>0?'+':'')+Math.round(v)+' pts'}</text>`;
+  });
+  html += `<line x1="${m.l}" x2="${W-m.r}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--ink3)" stroke-opacity=".58" stroke-width="1.1"/>`;
+  html += `<text x="${m.l-9}" y="${(y0+3.8).toFixed(1)}" text-anchor="end" style="font-weight:600">${unit==='base'?fmtMoney(0,false):'0 pts'}</text>`;
+
+  // Dynamic calendar month ticks
+  const dStart = new Date(t0), dEnd = new Date(t1);
+  const multiYr = dEnd.getUTCFullYear() > dStart.getUTCFullYear();
+  let lastTickX = -999;
+  for (let yr = dStart.getUTCFullYear(); yr <= dEnd.getUTCFullYear(); yr++) {
+    for (let mo = 0; mo < 12; mo++) {
+      const dm = Date.UTC(yr, mo, 1);
+      if (dm >= t0 && dm <= t1) {
+        const tx = X(dm);
+        if (tx - lastTickX >= 42) {
+          const ml = multiYr && mo === 0 ? `${MO_SHORT[mo]} '${String(yr).slice(2)}` : MO_SHORT[mo];
+          html += `<text x="${tx.toFixed(1)}" y="${H-7}" text-anchor="middle">${ml}</text>`;
+          lastTickX = tx;
+        }
+      }
+    }
+  }
+
+  const ptsH = TL.map((_, i) => `${X(xs[i]).toFixed(1)},${Y(evs[i]).toFixed(1)}`);
+  const area = `M${X(xs[0]).toFixed(1)},${y0.toFixed(1)} L${ptsH.join(' L')} L${X(xs[xs.length-1]).toFixed(1)},${y0.toFixed(1)} Z`;
+  html += `<path d="${area}" fill="url(#pathAreaGrad)"/>`;
+  html += `<path d="M${ptsH.join(' L')}" fill="none" stroke="var(--s1)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  const ptsL = TL.map((_, i) => `${X(xs[i]).toFixed(1)},${Y(lvs[i]).toFixed(1)}`);
+  html += `<path d="M${ptsL.join(' L')}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  if (selIdx >= 0 && selIdx < TL.length) {
+    const sx = X(xs[selIdx]), sy = Y(evs[selIdx]);
+    html += `<line x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--s1)" stroke-width="1.3" stroke-dasharray="3 2"/>`;
+    html += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9" fill="var(--s1)" fill-opacity=".18"/>`;
+    html += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.8" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+  }
+  html += `<line id="pCr" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink3)" stroke-dasharray="3 3" stroke-opacity=".7" style="display:none"/>`;
+  html += `<circle id="pHalo" r="9" fill="var(--s1)" fill-opacity=".18" style="display:none"/>`;
+  html += `<circle id="pDH" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" style="display:none"/>`;
+  html += `<circle id="pDL" r="4" fill="var(--gold)" stroke="var(--surface)" stroke-width="2" style="display:none"/>`;
+  html += `<rect id="pHit" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  svg.innerHTML = html;
+
+  const hit = svg.querySelector('#pHit'), cr = svg.querySelector('#pCr'), halo = svg.querySelector('#pHalo'), dH = svg.querySelector('#pDH'), dL = svg.querySelector('#pDL');
+  const nearest = e => {
+    const mxp = (e.clientX - svg.getBoundingClientRect().left) * (W / svg.getBoundingClientRect().width);
+    let bi = 0, bd = 1e9;
+    xs.forEach((x, i) => { const dd = Math.abs(X(x) - mxp); if (dd < bd) { bd = dd; bi = i; } });
+    return bi;
+  };
+  hit.onmousemove = e => {
+    const i = nearest(e), t = TL[i], sd = SD[i], px = X(xs[i]), pyH = Y(evs[i]);
+    cr.setAttribute('x1', px); cr.setAttribute('x2', px); cr.style.display = '';
+    halo.setAttribute('cx', px); halo.setAttribute('cy', pyH); halo.style.display = '';
+    dH.setAttribute('cx', px); dH.setAttribute('cy', pyH); dH.style.display = '';
+    dL.setAttribute('cx', px); dL.setAttribute('cy', Y(lvs[i])); dL.style.display = '';
+    tip.innerHTML =
+      `<div class="tip-title"><span>${fmtD(t.d)} ${t.d.slice(0,4)}</span><span class="sm">${sd.move_num?'Move #'+sd.move_num:t.kind} · ${sd.pre_lev.toFixed(2)}× → ${sd.lev.toFixed(2)}×</span></div>` +
+      `<div class="tip-row"><span>Hindsight vs. 1× ${B.name}</span><b class="${cls(evs[i])}">${fmtVal(t.eval_base, t.eval)}</b></div>` +
+      `<div class="tip-row"><span>Live vs. 1× ${B.name}</span><b class="${cls(lvs[i])}">${fmtVal(t.live_base, t.live)}</b></div>` +
+      (t.kind==='move' ? `<div class="tip-row"><span>Day impact</span><b class="${cls(t.score_base)}">${fmtVal(t.score_base, t.score)}</b></div>` : '') +
+      `<div class="tip-foot">NAV ${fmtMoney(sd.nav, false)} · <i>click to inspect</i></div>`;
+    placeTip(tip, e.clientX, e.clientY, 52);
+  };
+  hit.onmouseleave = () => { tip.style.display = 'none'; cr.style.display = 'none'; halo.style.display = 'none'; dH.style.display = 'none'; dL.style.display = 'none'; };
+  hit.onclick = e => { selIdx = nearest(e); renderPathChart(); showDay(selIdx); };
+}
+
+function showDay(idx) {
+  selIdx = idx;
+  const el = document.getElementById('dayp');
+  if (idx < 0 || idx >= SD.length) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const B = curCF(), t = B.timeline[idx], sd = SD[idx];
+  const sp = unit === 'base' ? t.split_base : t.split;
+
+  const cfStrip = CF_KEYS.map(k => {
+    const bk = D.cf[k], tk = bk.timeline[idx];
+    const v = t.kind === 'move' ? fmtVal(tk.score_base, tk.score) : fmtVal(tk.eval_base, tk.eval);
+    const vNum = t.kind === 'move' ? (unit==='base'?tk.score_base:tk.score) : (unit==='base'?tk.eval_base:tk.eval);
+    return `<div class="cf-pill ${k===CF?'on':''}">
+      <span class="cf-n">${bk.name}</span>
+      <div><b class="${cls(vNum)}">${v}</b> <span class="sm">(eval ${fmtVal(tk.eval_base, tk.eval)})</span></div>
+    </div>`;
+  }).join('');
+
+  const chips = (t.trades || []).map(tr => {
+    const cc = tr.kind==='opt_open'||tr.kind==='opt_close' ? 'opt' : tr.impact_base>0 ? 'pos' : tr.impact_base<0 ? 'neg' : '';
+    const lbl = tr.kind==='fx' ? tr.label : tr.kind==='intraday' ? `${tr.qty} ${tr.label}` : `${tr.qty>0?'+':''}${tr.qty} ${tr.code}`;
+    return `<span class="chip ${cc}">${lbl}${tr.kind==='opt_close'?' (credited on entry)':' · ' + fmtVal(tr.impact_base, tr.impact_pts)}</span>`;
+  }).join('');
+
+  const splitBuckets = [
+    ['Buys', sp.buy, t.split_base.buy, t.split.buy],
+    ['Sales', sp.sale, t.split_base.sale, t.split.sale],
+    ['Shorts', sp.short, t.split_base.short, t.split.short],
+    ['Options', sp.opt, t.split_base.opt, t.split.opt],
+    ['Intraday', sp.intraday, t.split_base.intraday, t.split.intraday],
+    ['FX', sp.fx, t.split_base.fx, t.split.fx],
+    ['Fees', sp.fees, t.split_base.fees, t.split.fees],
+  ].map(([nm, vNum, ve, vp]) => {
+    const zero = Math.abs(ve) < 0.5 && Math.abs(vp) < 0.01;
+    return `<div class="split-cell"><span>${nm}</span><b class="${zero?'dash':cls(vNum)}">${zero?'–':fmtVal(ve, vp)}</b></div>`;
+  }).join('');
+
+  const maxW = Math.max(1, ...(sd.holdings || []).slice(0, 12).map(h => Math.abs(h.w_pct)));
+  const hRows = (sd.holdings || []).slice(0, 12).map(h => {
+    const bw = Math.min(100, Math.round(Math.abs(h.w_pct) / maxW * 100));
+    return `<div class="hold-row">
+      <span>${h.qty} × <b>${h.label}</b> <span class="sm">(${h.theme})</span></span>
+      <b>${fmtMoney(h.val_base, false)}</b>
+      <div class="hold-bar-wrap"><span class="sm">${h.w_pct}%</span><span class="hold-bar"><i style="width:${bw}%"></i></span></div>
+    </div>`;
+  }).join('') || '<span class="sm">Cash only</span>';
+
+  const depLbl = sd.dep ? (sd.dep > 0 ? ` · Deposit ${fmtMoney(sd.dep, false)}` : ` · Withdrawal ${fmtMoney(Math.abs(sd.dep), false)}`) : '';
+  el.innerHTML = `
+    <div class="dp-head">
+      <div><b>${sd.move_num ? 'Move #' + sd.move_num + ' — ' : ''}${fmtD(sd.d)} ${sd.d.slice(0,4)}</b> <span class="sm">· NAV ${fmtMoney(sd.nav, false)} · Gross lev ${sd.pre_lev.toFixed(2)}× → ${sd.lev.toFixed(2)}×${depLbl}</span></div>
+      <div class="dp-nav">
+        <button id="dpPrev" ${idx<=0?'disabled':''}>← Prev</button>
+        <button id="dpNext" ${idx>=SD.length-1?'disabled':''}>Next →</button>
+        <button id="dpClose">✕</button>
+      </div>
+    </div>
+    <div class="cf-strip">${cfStrip}</div>
+    <div style="font-size:12.5px;line-height:1.5;margin-bottom:6px">${t.coach}</div>
+    <div class="chips">${chips || '<span class="sm">No trades on this day</span>'}</div>
+    <div class="grid2" style="gap:16px;font-size:12px">
+      <div>
+        <b style="color:var(--ink)">Component Split (7 Buckets, Exact Sum)</b>
+        <div class="split-grid">${splitBuckets}</div>
+      </div>
+      <div>
+        <b style="color:var(--ink)">Portfolio at Close (${sd.holdings.length} positions)</b>
+        <div class="hold-list">${hRows}</div>
+      </div>
+    </div>`;
+  el.querySelector('#dpPrev').onclick = () => { showDay(idx - 1); renderPathChart(); };
+  el.querySelector('#dpNext').onclick = () => { showDay(idx + 1); renderPathChart(); };
+  el.querySelector('#dpClose').onclick = () => { selIdx = -1; el.style.display = 'none'; renderPathChart(); };
+}
+
+// ---------- 3. Phases, Monthly Bars & Rolling 20-Move Efficiency
+function renderPhasesAndTrends() {
+  const B = curCF(), SUM = B.summary;
+  const phases = SUM.phases || [];
+  document.getElementById('phaseCards').style.gridTemplateColumns = `repeat(${Math.min(3, Math.max(1, phases.length))}, 1fr)`;
+  document.getElementById('phaseCards').innerHTML = phases.map(p => {
+    const v = unit === 'base' ? fmtMoney(p.score_base) : fmtPtsShort(p.score);
+    const vn = unit === 'base' ? p.score_base : p.score;
+    const eff = getEff(p), hit = getHit(p);
+    const effPct = Math.max(0, Math.min(100, eff * 100));
+    const barStyle = effPct >= 50
+      ? `left:50%;width:${Math.max(1.2, effPct - 50).toFixed(1)}%`
+      : `left:${effPct.toFixed(1)}%;width:${Math.max(1.2, 50 - effPct).toFixed(1)}%`;
+    return `<div class="ph-card">
+      <div class="ph-title"><span>${p.name}</span><span class="ph-pill">${p.n} moves</span></div>
+      <div class="ph-main ${cls(vn)}">${v}</div>
+      <div class="eff-bar"><i class="${eff>=0.5?'pos':'neg'}" style="${barStyle}"></i><b></b></div>
+      <div class="sm">Efficiency (${unit==='base'?CUR.symbol:'% pts'}): <b class="${eff>=0.5?'pos':'neg'}">${(eff*100).toFixed(1)}%</b> · Hit rate: <b>${(hit*100).toFixed(0)}%</b> (${unit==='base'?`${p.hit_w_base}/${p.hit_n_base}`:`${p.hit_w_pts}/${p.hit_n_pts}`})</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('moTitle').textContent = `Monthly Decision Impact (${B.name} / Margin)`;
+  const svgM = document.getElementById('moChart'), tipM = document.getElementById('moTip');
+  const M = B.monthly || [];
+  if (!M.length) { svgM.innerHTML = ''; document.getElementById('rollChart').innerHTML = ''; return; }
+  const W = svgM.clientWidth || 460, H = 248, m = {l: 58, r: 12, t: 22, b: 30};
+  svgM.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const vs = M.map(x => unit === 'base' ? x.score_base : x.score_pts);
+  const scM = niceScale(Math.min(...vs, 0), Math.max(...vs, 0), 4, 0.16);
+  const Y = v => m.t + (scM.mx - v) / (scM.mx - scM.mn) * (H - m.t - m.b);
+  const stepX = (W - m.l - m.r) / M.length, bw = Math.min(34, stepX * 0.62);
+
+  let mh = `<defs>
+    <linearGradient id="moPos" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--pos)" stop-opacity=".95"/><stop offset="100%" stop-color="var(--pos)" stop-opacity=".68"/></linearGradient>
+    <linearGradient id="moNeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--neg)" stop-opacity=".70"/><stop offset="100%" stop-color="var(--neg)" stop-opacity=".95"/></linearGradient>
+  </defs>`;
+  scM.ticks.forEach(v => {
+    const yy = Y(v);
+    if (v === 0) return;
+    mh += `<line x1="${m.l}" x2="${W-m.r}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--grid)" stroke-dasharray="2 3"/>`;
+    mh += `<text x="${m.l-8}" y="${(yy+3.8).toFixed(1)}" text-anchor="end">${unit==='base'?fmtMoneyK(v,true):(v>0?'+':'')+Math.round(v)}</text>`;
+  });
+  const ym0 = Y(0);
+  mh += `<line x1="${m.l}" x2="${W-m.r}" y1="${ym0.toFixed(1)}" y2="${ym0.toFixed(1)}" stroke="var(--ink3)" stroke-opacity=".6" stroke-width="1.1"/>`;
+  mh += `<text x="${m.l-8}" y="${(ym0+3.8).toFixed(1)}" text-anchor="end" style="font-weight:600">${unit==='base'?fmtMoney(0,false):'0'}</text>`;
+
+  M.forEach((x, i) => {
+    const v = vs[i], cx = m.l + stepX * (i + 0.5), top = Math.min(ym0, Y(v)), h = Math.max(2.5, Math.abs(Y(v) - ym0));
+    const lbl = unit === 'base' ? fmtMoneyCompact(v) : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(0);
+    const ty = v >= 0 ? Math.max(m.t - 4, top - 5) : Math.min(H - m.b - 2, top + h + 11);
+    mh += `<g class="mo-bar" data-i="${i}">`;
+    mh += `<rect x="${(cx-stepX/2).toFixed(1)}" y="${m.t}" width="${stepX.toFixed(1)}" height="${H-m.t-m.b}" fill="transparent"/>`;
+    mh += `<rect x="${(cx-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3.5" fill="${v>=0?'url(#moPos)':'url(#moNeg)'}"/>`;
+    if (stepX >= 36) mh += `<text class="mo-val" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" style="fill:${v>=0?'var(--pos)':'var(--neg)'}">${lbl}</text>`;
+    mh += `</g>`;
+    if (stepX >= 22 || i % 2 === 0) mh += `<text x="${cx.toFixed(1)}" y="${H-9}" text-anchor="middle">${x.label}</text>`;
+  });
+  svgM.innerHTML = mh;
+
+  svgM.querySelectorAll('.mo-bar').forEach(g => {
+    g.onmousemove = e => {
+      svgM.classList.add('has-hover');
+      svgM.querySelectorAll('.mo-bar.active').forEach(x => x.classList.remove('active'));
+      g.classList.add('active');
+      const x = M[+g.dataset.i], eff = getEff(x);
+      tipM.innerHTML =
+        `<div class="tip-title"><span>${x.mo}</span><span class="sm">${x.n} moves · pre-lev ${x.avg_lev}×</span></div>` +
+        `<div class="tip-row"><span>Net impact</span><b class="${cls(x.score_base)}">${fmtMoney(x.score_base)} (${fmtPtsShort(x.score_pts)})</b></div>` +
+        `<div class="tip-row"><span>Efficiency (${unit==='base'?CUR.symbol:'% pts'})</span><b class="${eff>=0.5?'pos':'neg'}">${(eff*100).toFixed(1)}%</b></div>` +
+        `<div class="tip-foot"><div>Buys ${fmtMoneyK(x.buy_base)} · Sales ${fmtMoneyK(x.sale_base)} · Shorts ${fmtMoneyK(x.short_base)} · Opt ${fmtMoneyK(x.opt_base)}</div><div>Intra ${fmtMoneyK(x.intraday_base)} · FX ${fmtMoneyK(x.fx_base)} · Fees ${fmtMoneyK(x.fees_base)}</div></div>`;
+      placeTip(tipM, e.clientX, e.clientY);
+    };
+    g.onmouseleave = () => {
+      svgM.classList.remove('has-hover');
+      g.classList.remove('active');
+      tipM.style.display = 'none';
+    };
+  });
+
+  // Rolling 20-move efficiency
+  const svgR = document.getElementById('rollChart'), tipR = document.getElementById('rollTip');
+  const WR = svgR.clientWidth || 460, HR = 248, mr = {l: 44, r: 14, t: 18, b: 30};
+  svgR.setAttribute('viewBox', `0 0 ${WR} ${HR}`);
+  const R = B.rolling_eff || [];
+  if (!R.length) { svgR.innerHTML = ''; return; }
+  const XR = i => mr.l + (i / Math.max(1, R.length - 1)) * (WR - mr.l - mr.r);
+  const YR = v => mr.t + (1 - v) * (HR - mr.t - mr.b);
+  const y50 = YR(0.5);
+
+  let rh = `<defs>
+    <clipPath id="rcA"><rect x="${mr.l}" y="${mr.t}" width="${WR-mr.l-mr.r}" height="${y50-mr.t}"/></clipPath>
+    <clipPath id="rcB"><rect x="${mr.l}" y="${y50}" width="${WR-mr.l-mr.r}" height="${HR-mr.b-y50}"/></clipPath>
+    <linearGradient id="rcGradPos" x1="0" y1="${mr.t}" x2="0" y2="${y50}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--pos)" stop-opacity=".34"/><stop offset="100%" stop-color="var(--pos)" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="rcGradNeg" x1="0" y1="${y50}" x2="0" y2="${HR-mr.b}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--neg)" stop-opacity=".04"/><stop offset="100%" stop-color="var(--neg)" stop-opacity=".30"/>
+    </linearGradient>
+  </defs>`;
+
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+    const yy = YR(v);
+    rh += `<line x1="${mr.l}" x2="${WR-mr.r}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${v===0.5?'var(--ink3)':'var(--grid)'}" ${v===0.5?'stroke-dasharray="4 3" stroke-opacity=".75"':'stroke-dasharray="2 3"'}/>`;
+    rh += `<text x="${mr.l-8}" y="${(yy+3.8).toFixed(1)}" text-anchor="end" ${v===0.5?'style="font-weight:600"':''}>${Math.round(v*100)}%</text>`;
+  });
+
+  let lastMo = '', lastTickX = -999;
+  R.forEach((x, i) => {
+    const mo = x.d.slice(0, 7);
+    if (mo !== lastMo) {
+      lastMo = mo;
+      const tx = XR(i);
+      if (tx - lastTickX >= 38 && tx <= WR - mr.r - 12) {
+        const ml = MO_SHORT[+x.d.slice(5, 7) - 1];
+        rh += `<text x="${tx.toFixed(1)}" y="${HR-9}" text-anchor="middle">${ml}</text>`;
+        lastTickX = tx;
+      }
+    }
+  });
+
+  const ptsR = R.map((x, i) => [XR(i), YR(unit === 'base' ? x.eff_base : x.eff_pts)]);
+  const fullIdx = R.findIndex(x => x.n >= 20);
+  const fullStart = fullIdx >= 0 ? fullIdx : Math.max(0, R.length - 1);
+  const ptsWarm = ptsR.slice(0, fullStart + 1);
+  const ptsFull = fullIdx >= 0 ? ptsR.slice(fullStart) : [];
+  const mkPath = ps => ps.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+  const lWarm = ptsWarm.length > 1 ? mkPath(ptsWarm) : '';
+  const lFull = ptsFull.length > 1 ? mkPath(ptsFull) : '';
+  const aFull = ptsFull.length > 1 ? (lFull + `L${ptsFull[ptsFull.length-1][0].toFixed(1)},${y50.toFixed(1)}L${ptsFull[0][0].toFixed(1)},${y50.toFixed(1)}Z`) : '';
+
+  rh += `
+    ${aFull ? `<path d="${aFull}" fill="url(#rcGradPos)" clip-path="url(#rcA)"/><path d="${aFull}" fill="url(#rcGradNeg)" clip-path="url(#rcB)"/>` : ''}
+    ${lWarm ? `<path d="${lWarm}" fill="none" stroke="var(--ink3)" stroke-width="1.4" stroke-dasharray="3 3" opacity=".75"/>` : ''}
+    ${lFull ? `<path d="${lFull}" fill="none" stroke="var(--s1)" stroke-width="2.15" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+    <text x="${WR-mr.r-4}" y="${mr.t+12}" text-anchor="end" style="fill:var(--pos);font-size:10px;font-weight:600">Adding value (&gt;50%)</text>
+    <text x="${WR-mr.r-4}" y="${HR-mr.b-6}" text-anchor="end" style="fill:var(--neg);font-size:10px;font-weight:600">Detracting (&lt;50%)</text>
+    <line id="rCr" y1="${mr.t}" y2="${HR-mr.b}" stroke="var(--ink3)" stroke-dasharray="3 3" stroke-opacity=".7" style="display:none"/>
+    <circle id="rHalo" r="8.5" fill-opacity=".20" style="display:none"/>
+    <circle id="rDot" r="4.3" stroke="var(--surface)" stroke-width="2" style="display:none"/>
+    <rect id="rHit" x="${mr.l}" y="${mr.t}" width="${WR-mr.l-mr.r}" height="${HR-mr.t-mr.b}" fill="transparent" style="cursor:crosshair"/>`;
+  svgR.innerHTML = rh;
+
+  const rCr = svgR.querySelector('#rCr'), rDot = svgR.querySelector('#rDot'), rHalo = svgR.querySelector('#rHalo');
+  svgR.querySelector('#rHit').onmousemove = e => {
+    const b = svgR.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, ((e.clientX - b.left) * (WR / b.width) - mr.l) / (WR - mr.l - mr.r)));
+    const idx = Math.round(frac * (R.length - 1));
+    const x = R[idx], ev = unit === 'base' ? x.eff_base : x.eff_pts;
+    const cx = XR(idx), cy = YR(ev), col = ev >= 0.5 ? 'var(--pos)' : 'var(--neg)';
+    rCr.setAttribute('x1', cx); rCr.setAttribute('x2', cx); rCr.style.display = '';
+    rHalo.setAttribute('cx', cx); rHalo.setAttribute('cy', cy); rHalo.setAttribute('fill', col); rHalo.style.display = '';
+    rDot.setAttribute('cx', cx); rDot.setAttribute('cy', cy); rDot.setAttribute('fill', col); rDot.style.display = '';
+    tipR.innerHTML =
+      `<div class="tip-title"><span>${fmtD(x.d)} ${x.d.slice(0,4)}</span><span class="sm">Move #${x.move_num} · last ${x.n}${x.n<20?' (warm-up)':''}</span></div>` +
+      `<div class="tip-row"><span>Rolling efficiency (${unit==='base'?CUR.symbol:'% pts'})</span><b class="${ev>=0.5?'pos':'neg'}">${(ev*100).toFixed(1)}%</b></div>`;
+    placeTip(tipR, e.clientX, e.clientY);
+  };
+  svgR.querySelector('#rHit').onmouseleave = () => {
+    tipR.style.display = 'none'; rCr.style.display = 'none'; rDot.style.display = 'none'; rHalo.style.display = 'none';
+  };
+}
+
+// ---------- 4. Leverage Regimes & Option Exit Timing
+function renderLevAndOpt() {
+  const B = curCF();
+  const byLev = B.by_leverage || [];
+  document.querySelector('#levTbl tbody').innerHTML = byLev.map(x => {
+    const eff = getEff(x), hit = getHit(x);
+    return `<tr>
+      <td class="l"><b>${x.bucket}</b></td><td>${x.n}</td><td title="Avg net lev: ${x.avg_net_lev.toFixed(2)}×">${x.avg_lev.toFixed(2)}×</td>
+      <td>${(hit*100).toFixed(0)}% <span class="sm">(${unit==='base'?`${x.hit_w_base}/${x.hit_n_base}`:`${x.hit_w_pts}/${x.hit_n_pts}`})</span></td><td class="${eff>=0.5?'pos':'neg'}"><b>${(eff*100).toFixed(1)}%</b></td>
+      <td class="${cls(unit==='base'?x.score_base:x.score_pts)}"><b>${fmtVal(x.score_base, x.score_pts)}</b></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="l sm">No active trading days</td></tr>';
+
+  const bestL = byLev.slice().sort((a,b) => getEff(b) - getEff(a))[0];
+  document.getElementById('levCallout').innerHTML = bestL
+    ? `Highest efficiency: <b>${bestL.bucket}</b> (<b>${(getEff(bestL)*100).toFixed(1)}%</b>, ${fmtVal(bestL.score_base, bestL.score_pts)}). ` +
+      `<span class="sm">Note: &lt;1.15× (1× equity) trades face the selected 1× benchmark hurdle (${fmtPct(B.bench_ret)} in ${B.name}), whereas leveraged trades above 1× face margin debit interest, with amplified downside risk if holdings fall.</span>`
+    : 'No active leverage regimes recorded.';
+
+  if (D.has_options && D.opt_timing && D.opt_timing.rows.length) {
+    document.querySelector('#optTbl tbody').innerHTML = D.opt_timing.rows.map(x => `<tr>
+      <td class="l">${fmtD(x.d)}</td><td class="l">${x.label} <span class="sm">(${x.kind==='opt_expire'?'expired':'closed'})</span></td>
+      <td class="${cls(x.realized_base)}"><b>${fmtMoney(x.realized_base)}</b></td>
+      <td class="${x.kind==='opt_expire'?'dash':cls(x.vs_expiry_base)}">${x.kind==='opt_expire'?'–':fmtMoney(x.vs_expiry_base)}</td>
+    </tr>`).join('');
+    document.getElementById('optCallout').innerHTML =
+      `Across ${D.opt_timing.rows.length} option exit event${D.opt_timing.rows.length===1?'':'s'}, realized P&amp;L was <b class="${cls(D.opt_timing.tot_realized_base)}">${fmtMoney(D.opt_timing.tot_realized_base)}</b>. Closing early ${D.opt_timing.tot_vs_expiry_base>=0?'saved':'cost'} <b class="${cls(D.opt_timing.tot_vs_expiry_base)}">${fmtMoney(Math.abs(D.opt_timing.tot_vs_expiry_base), false)}</b> compared with holding to expiry.`;
+  }
+}
+
+// ---------- 5. Stock-Level Decision Alpha Table
+let symSort = 'tot_base', symDir = 1;
+function syncSortHeaders(sel, attr, key, dir) {
+  document.querySelectorAll(sel).forEach(th => {
+    const active = th.dataset[attr] === key;
+    th.classList.toggle('sort-active', active);
+    th.classList.toggle('sort-asc', active && dir > 0);
+    th.classList.toggle('sort-desc', active && dir < 0);
+  });
+}
+function renderSymTable() {
+  const B = curCF();
+  document.getElementById('symSub').innerHTML = `${CUR.code}-basis decision impact per stock: <b>1× equity trades</b> are benchmarked against <b>1× ${B.name} (${B.ticker})</b>, while <b>margin-funded trades above 1×</b> are benchmarked against margin financing cost (FX on cash/debt &amp; fees shown separately in Section 1). Click any column to sort.`;
+  document.getElementById('symTitle').textContent = `Stock-Level Decision Impact — Portfolio-Freeze (${B.name} / Margin)`;
+  document.getElementById('symTotHdr').textContent = CF === 'cash' ? `Total vs. Cash ${CUR.symbol}` : `Total Impact ${CUR.symbol}`;
+  syncSortHeaders('#symTbl th[data-sk]', 'sk', symSort, symDir);
+
+  const rows = (B.by_symbol || []).slice().sort((a, b) => (a[symSort] < b[symSort] ? -1 : a[symSort] > b[symSort] ? 1 : 0) * symDir);
+  const mx = Math.max(1, ...rows.map(x => Math.abs(x.tot_base)));
+  const cellM = v => v ? `<td class="${cls(v)}">${fmtMoney(v)}</td>` : `<td class="dash">–</td>`;
+
+  document.querySelector('#symTbl tbody').innerHTML = rows.map(x => {
+    const pctW = Math.max(3, Math.round(Math.abs(x.tot_base) / mx * 50));
+    return `<tr>
+      <td class="l"><b>${x.label}</b> <span class="sm">${x.sym!==x.label?x.sym:''}</span></td>
+      <td class="l sm" style="white-space:normal;max-width:215px"><div>${x.theme}</div>${x.detail ? `<div style="font-size:10.5px;color:var(--ink3);line-height:1.25;margin-top:1px">${x.detail}</div>` : ''}</td>
+      <td class="l sm">${x.loc || '–'}</td>
+      ${cellM(x.buy)}${cellM(x.sale)}${cellM(x.short)}${cellM(x.opt)}${cellM(x.intraday)}
+      <td><div class="alpha-cell"><b class="${cls(x.tot_base)}">${fmtMoney(x.tot_base)}</b><span class="div-track"><i class="div-zero"></i><i class="div-bar ${x.tot_base>=0?'pos':'neg'}" style="width:${pctW}%"></i></span></div></td>
+      <td class="${clsPts(x.tot_pts)}">${fmtPtsShort(x.tot_pts)}</td>
+    </tr>`;
+  }).join('');
+
+  const sB = rows.reduce((s, x) => s + x.buy, 0);
+  const sS = rows.reduce((s, x) => s + x.sale, 0);
+  const sSh = rows.reduce((s, x) => s + x.short, 0);
+  const sO = rows.reduce((s, x) => s + x.opt, 0);
+  const sI = rows.reduce((s, x) => s + x.intraday, 0);
+  const sT = rows.reduce((s, x) => s + x.tot_base, 0);
+  const sP = rows.reduce((s, x) => s + x.tot_pts, 0);
+  document.querySelector('#symTbl tfoot').innerHTML = `<tr>
+    <td class="l">Total (${rows.length} tickers)</td><td class="l sm" colspan="2">Excl. FX &amp; Fees</td>
+    <td class="${cls(sB)}">${fmtMoney(sB)}</td><td class="${cls(sS)}">${fmtMoney(sS)}</td>
+    <td class="${cls(sSh)}">${fmtMoney(sSh)}</td><td class="${cls(sO)}">${fmtMoney(sO)}</td>
+    <td class="${cls(sI)}">${fmtMoney(sI)}</td><td><div class="alpha-cell"><b class="${cls(sT)}">${fmtMoney(sT)}</b><span class="div-track" style="visibility:hidden"></span></div></td>
+    <td class="${clsPts(sP)}">${fmtPtsShort(sP)}</td>
+  </tr>`;
+}
+document.querySelectorAll('#symTbl th[data-sk]').forEach(th => th.onclick = () => {
+  const k = th.dataset.sk; if (k === symSort) symDir = -symDir; else { symSort = k; symDir = (k === 'label' || k === 'theme' || k === 'loc') ? 1 : -1; } renderSymTable();
+});
+
+// ---------- 6. Full Daily Decision Ledger
+let daySort = 'd', dayDir = -1;
+function renderDayTable() {
+  const B = curCF(), TL = B.timeline, SUM = B.summary;
+  document.getElementById('ledgerTitle').textContent = `Daily Decision Ledger — vs. 1× ${B.name} (${B.ticker})`;
+  document.getElementById('ledgerNote').innerHTML = `Total active decisions across ${SUM.n_moves} trading days: <b class="${cls(unit==='base'?SUM.sum_moves_base:SUM.sum_moves)}">${fmtVal(SUM.sum_moves_base, SUM.sum_moves)}</b> → final ${CF==='cash'?'P&amp;L vs. deposits':'gap vs. 1× '+B.name}: <b class="${cls(unit==='base'?SUM.final_eval_base:SUM.final_eval)}">${fmtVal(SUM.final_eval_base, SUM.final_eval)}</b>.`;
+  document.getElementById('dayEvalHdr').textContent = `Hindsight (${B.name.split(' ')[0]})`;
+  syncSortHeaders('#dayTbl th[data-dk]', 'dk', daySort, dayDir);
+
+  const indices = SD.map((sd, i) => i).filter(i => SD[i].kind === 'move');
+  indices.sort((ia, ib) => {
+    const g = i => {
+      const t = TL[i], sd = SD[i];
+      return daySort==='d'?sd.d : daySort==='pre_lev'?sd.pre_lev : daySort==='score'?(unit==='base'?t.score_base:t.score)
+        : daySort==='eval'?(unit==='base'?t.eval_base:t.eval) : (unit==='base'?t.split_base[daySort]:t.split[daySort]);
+    };
+    const a = g(ia), b = g(ib);
+    return (a < b ? -1 : a > b ? 1 : 0) * dayDir;
+  });
+
+  const tb = document.querySelector('#dayTbl tbody');
+  tb.innerHTML = '';
+  indices.forEach(i => {
+    const t = TL[i], sd = SD[i];
+    const tr = document.createElement('tr'); tr.className = 'click';
+    const summaryTr = (t.trades || []).slice(0, 3)
+      .map(x => x.kind === 'fx' ? x.label : x.kind === 'intraday' ? `${x.qty} ${x.code} (intra)` : `${x.qty>0?'+':''}${x.qty} ${x.code}`).join(', ') + ((t.trades||[]).length > 3 ? ` +${t.trades.length-3}` : '');
+    const cVal = (e, p) => Math.abs(e) < 1 && Math.abs(p) < 0.01 ? '<td class="dash">–</td>' : `<td class="${cls(unit==='base'?e:p)}">${fmtVal(e, p)}</td>`;
+    tr.innerHTML = `<td class="l"><span class="caret">▸</span> <b>${fmtD(sd.d)}</b></td><td class="l wrap sm">${summaryTr}</td><td title="Post-trade: ${sd.lev.toFixed(2)}×">${sd.pre_lev.toFixed(2)}×</td>
+      ${cVal(t.split_base.buy, t.split.buy)}${cVal(t.split_base.sale, t.split.sale)}${cVal(t.split_base.short, t.split.short)}${cVal(t.split_base.opt, t.split.opt)}${cVal(t.split_base.intraday, t.split.intraday)}${cVal(t.split_base.fx, t.split.fx)}${cVal(t.split_base.fees, t.split.fees)}
+      <td class="${cls(unit==='base'?t.score_base:t.score)}"><b>${fmtVal(t.score_base, t.score)}</b></td><td class="${cls(unit==='base'?t.eval_base:t.eval)}">${fmtVal(t.eval_base, t.eval)}</td>`;
+    const det = document.createElement('tr'); det.className = 'det'; det.style.display = 'none';
+    const cmpHtml = CF_KEYS.map(k => {
+      const bk = D.cf[k], tk = bk.timeline[i];
+      return `<span><b>${bk.name}:</b> <b class="${cls(unit==='base'?tk.score_base:tk.score)}">${fmtVal(tk.score_base, tk.score)}</b></span>`;
+    }).join('');
+    det.innerHTML = `<td colspan="12"><div class="det-cmp">${cmpHtml}</div><div style="line-height:1.5"><b>${fmtD(sd.d)} (${B.name}):</b> ${t.coach}</div><div class="sm" style="margin-top:6px">NAV ${fmtMoney(sd.nav, false)} · Gross lev ${sd.pre_lev.toFixed(2)}× → ${sd.lev.toFixed(2)}× · External step ${fmtVal(t.external_base, t.external)} <a href="#" class="det-snap-link" onclick="event.preventDefault();showDay(${i});renderPathChart();document.getElementById('dayp').scrollIntoView({behavior:'smooth'})">Open full portfolio snapshot ↑</a></div></td>`;
+    tr.onclick = () => {
+      const opening = det.style.display === 'none';
+      det.style.display = opening ? '' : 'none';
+      tr.classList.toggle('open', opening);
+    };
+    tb.appendChild(tr); tb.appendChild(det);
+  });
+}
+document.querySelectorAll('#dayTbl th[data-dk]').forEach(th => th.onclick = () => {
+  const k = th.dataset.dk; if (k === daySort) dayDir = -dayDir; else { daySort = k; dayDir = -1; } renderDayTable();
+});
+
+function syncButtons() {
+  ['segCF', 'segLedger'].forEach(id => {
+    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === CF));
+  });
+  document.querySelectorAll('#segUnit button').forEach(b => b.classList.toggle('on', b.dataset.v === unit));
+}
+function renderAll() {
+  syncButtons();
+  renderHero();
+  renderWaterfall();
+  renderPathChart();
+  renderPhasesAndTrends();
+  renderLevAndOpt();
+  renderSymTable();
+  renderDayTable();
+  if (selIdx >= 0) showDay(selIdx);
+}
+document.querySelectorAll('#segCF button, #segLedger button').forEach(b => b.onclick = () => { CF = b.dataset.v; renderAll(); });
+document.querySelectorAll('#segUnit button').forEach(b => b.onclick = () => { unit = b.dataset.v; renderAll(); });
+window.addEventListener('resize', () => { renderWaterfall(); renderPathChart(); renderPhasesAndTrends(); });
+renderAll();
+</script>
+</body>
+</html>

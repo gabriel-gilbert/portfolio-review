@@ -1,0 +1,68 @@
+{
+  "NVDA": {
+    "name": "NVIDIA",
+    "themes": [
+      "Semiconductors"
+    ],
+    "detail": "AI GPUs / Fabless",
+    "location": "USA"
+  },
+  "MSFT": {
+    "name": "Microsoft",
+    "themes": [
+      "Cloud",
+      "Enterprise Software"
+    ],
+    "detail": "Cloud / Software",
+    "location": "USA"
+  },
+  "AMZN": {
+    "name": "Amazon",
+    "themes": [
+      "Cloud",
+      "E-commerce"
+    ],
+    "detail": "Cloud / Retail",
+    "location": "USA"
+  },
+  "ASML": {
+    "name": "ASML",
+    "themes": [
+      "Semi Equipment"
+    ],
+    "detail": "Lithography",
+    "location": "Europe"
+  },
+  "JPM": {
+    "name": "JPMorgan Chase",
+    "themes": [
+      "Financials"
+    ],
+    "detail": "Diversified Banking",
+    "location": "USA"
+  },
+  "XOM": {
+    "name": "Exxon Mobil",
+    "themes": [
+      "Energy"
+    ],
+    "detail": "Integrated Oil & Gas",
+    "location": "USA"
+  },
+  "NFLX": {
+    "name": "Netflix",
+    "themes": [
+      "Consumer"
+    ],
+    "detail": "Streaming Media",
+    "location": "USA"
+  },
+  "INTC": {
+    "name": "Intel",
+    "themes": [
+      "Semiconductors"
+    ],
+    "detail": "IDM / Foundry",
+    "location": "USA"
+  }
+}

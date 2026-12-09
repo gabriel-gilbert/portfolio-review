@@ -1,0 +1,10 @@
+{
+  "name": "portfolio-review",
+  "version": "0.1.0",
+  "description": "Local counterfactual portfolio decision analysis and return bridge from your broker export.",
+  "author": {
+    "name": "Portfolio Review Contributors"
+  },
+  "license": "MIT",
+  "skills": "./skills/"
+}
