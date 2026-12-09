@@ -27,7 +27,8 @@ Before running commands, determine the working Python `>= 3.10` binary and modul
 - **Windows:** usually `py -3` or `python` (do NOT assume `python3` exists on Windows).
 - **Module path:**
   - If running from an installed Claude Code plugin without `pip install`, prefix commands with `PYTHONPATH="${CLAUDE_PLUGIN_ROOT}/src"` (PowerShell: `$env:PYTHONPATH = "$env:CLAUDE_PLUGIN_ROOT\src"`).
-  - If running from a cloned repository root, prefix with `PYTHONPATH=src` (or install once with `pip install -e .` to use `portfolio-review` directly).
+  - If running from a cloned repository root, prefix with `PYTHONPATH=src`.
+  - If using Codex CLI, Antigravity (`agy`), Cursor, or OpenCode from outside the repository, install the package once with `pip install -e <path-to-portfolio-review>` so `<python> -m portfolio_review` works from any folder.
 
 ---
 
@@ -70,7 +71,13 @@ If the user has not exported a file yet, share the relevant instructions from `r
 2. Run a trial build or inspect the unique equity symbols in `workspace/ledger.json`:
    - Confirm non-US exchange tickers map cleanly to Yahoo Finance symbols (e.g. `.L`, `.DE`, `.PA`, `.AS`, `.HK`, `.KS`, `.T`, `.TO`, `.SW`). Note that London `.L` quotes in pence (`GBp`/`GBX`), `ZAc`, and `ILA` are normalized automatically by the engine.
    - If the user has a custom offline price CSV (`date,ticker,close[,adjclose,currency]`), pass `--prices <file>`.
-3. For any unclassified symbols, propose a single compact table with **Display Name**, **Theme(s)**, **Detail**, **Location**, and (if applicable) **Leverage Factor** (e.g. `3.0` for 3× ETPs) and ask the user to confirm or tweak once. Save approved entries to `workspace/symbols.json`:
+3. **Check the Risk-Free benchmark for the account's base currency:**
+   - Built-in live daily Total-Return overnight/T-Bill ETF presets automatically cover **USD** (`SGOV`), **EUR** (`XEON.DE`), **GBP** (`CSH2.L`), **CAD** (`CMR.TO`), **AUD** (`AAA.AX`), and **HKD** (`3053.HK`).
+   - For any other base currency (`CHF`, `JPY`, `KRW`, `SGD`, `SEK`, `NOK`, etc.), the engine uses a static `policy_rate` fallback (disclosed in `0_info.md`). Ask or confirm the user's preferred local money-market ETF ticker or historical central-bank rate for their analysis period and save it in `workspace/config.json` (passing `--config workspace/config.json` in Step 4):
+     ```json
+     {"benchmarks": {"rf": {"mode": "policy_rate", "rate": 0.0125, "name": "Risk-Free (SARON)", "ticker_label": "1.25% CHF RF"}}}
+     ```
+4. For any unclassified symbols, propose a single compact table with **Display Name**, **Theme(s)**, **Detail**, **Location**, and (if applicable) **Leverage Factor** (e.g. `3.0` for 3× ETPs) and ask the user to confirm or tweak once. Save approved entries to `workspace/symbols.json`:
    ```json
    {
      "AAPL": {"name": "Apple", "themes": ["Consumer Tech"], "detail": "Devices / Services", "location": "USA"},
@@ -88,6 +95,7 @@ PYTHONPATH=<src> <python> -m portfolio_review build \
 ```
 Useful flags:
 - `--cost-basis fifo` (default is `wac`, Weighted Average Cost)
+- `--config workspace/config.json` (optional benchmark/RF, start-date, or phase overrides)
 - `--start YYYY-MM-DD` / `--end YYYY-MM-DD`
 - `--prices <csv_or_json>` (local price provider / Yahoo fallback)
 - `--skip-fetch` (reuse local cache offline)

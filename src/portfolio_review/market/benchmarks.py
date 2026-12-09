@@ -25,6 +25,21 @@ BENCHMARK_PRESETS = {
         "spx": {"ticker": "CSP1.L", "name": "S&P 500", "short": "SPX", "mode": "direct", "ticker_label": "CSP1.L"},
         "rf": {"ticker": "CSH2.L", "name": "Risk-Free (SONIA)", "short": "RF", "mode": "direct", "ticker_label": "CSH2.L"},
     },
+    "CAD": {
+        "ndx": {"ticker": "QQQ", "name": "Nasdaq-100", "short": "NDX", "mode": "synth_usd", "ticker_label": "QQQ TR (CAD)"},
+        "spx": {"ticker": "SPY", "name": "S&P 500", "short": "SPX", "mode": "synth_usd", "ticker_label": "SPY TR (CAD)"},
+        "rf": {"ticker": "CMR.TO", "name": "Risk-Free (CAD Money Market)", "short": "RF", "mode": "direct", "ticker_label": "CMR.TO TR"},
+    },
+    "AUD": {
+        "ndx": {"ticker": "QQQ", "name": "Nasdaq-100", "short": "NDX", "mode": "synth_usd", "ticker_label": "QQQ TR (AUD)"},
+        "spx": {"ticker": "SPY", "name": "S&P 500", "short": "SPX", "mode": "synth_usd", "ticker_label": "SPY TR (AUD)"},
+        "rf": {"ticker": "AAA.AX", "name": "Risk-Free (AUD Cash)", "short": "RF", "mode": "direct", "ticker_label": "AAA.AX TR"},
+    },
+    "HKD": {
+        "ndx": {"ticker": "QQQ", "name": "Nasdaq-100", "short": "NDX", "mode": "synth_usd", "ticker_label": "QQQ TR (HKD)"},
+        "spx": {"ticker": "SPY", "name": "S&P 500", "short": "SPX", "mode": "synth_usd", "ticker_label": "SPY TR (HKD)"},
+        "rf": {"ticker": "3053.HK", "name": "Risk-Free (HKD Money Market)", "short": "RF", "mode": "direct", "ticker_label": "3053.HK"},
+    },
 }
 
 
@@ -102,16 +117,19 @@ class BenchmarkSet:
         return self.series[key].at(date)
 
     def metadata(self):
-        return {
-            k: {
+        out = {}
+        for k, v in self.specs.items():
+            rec = {
                 "name": v["name"],
                 "short": v["short"],
                 "ticker": v.get("ticker") or "",
                 "ticker_label": v.get("ticker_label") or v["name"],
                 "mode": v.get("mode", "direct"),
             }
-            for k, v in self.specs.items()
-        }
+            if v.get("rate") is not None:
+                rec["rate"] = float(v["rate"])
+            out[k] = rec
+        return out
 
 
 def build_benchmarks(base_cur, bundle, fx_engine, start_date, end_date, overrides=None, use_adjclose=True):

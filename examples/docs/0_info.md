@@ -1,10 +1,11 @@
-# Portfolio Review — Wed Dec 9, 2026 19:41 CST
+# Portfolio Review — Wed Dec 9, 2026 20:57 CST
 
 | | |
 |---|---|
 | Analysis period | **Jan 3, 2025 → Dec 31, 2025** |
 | Base currency | **USD ($)** |
 | Primary benchmark | **Nasdaq-100** (`QQQ TR`) |
+| Risk-free benchmark | **Risk-Free (T-Bills)** (`SGOV TR`) |
 | Cost basis method | **WAC** |
 | Statement reconciliation | NAV $88,266 rebuilt vs $88,266 statement (on 2025-12-31) · positions all match · cash all match |
 

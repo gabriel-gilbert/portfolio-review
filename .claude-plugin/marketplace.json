@@ -1,5 +1,6 @@
 {
   "name": "portfolio-review-marketplace",
+  "description": "Local counterfactual portfolio decision analysis and return bridge plugin from your own broker export.",
   "owner": {
     "name": "Portfolio Review Contributors"
   },

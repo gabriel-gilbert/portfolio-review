@@ -562,6 +562,70 @@ Forex Balances,Data,Forex,USD,USD,4098,1,4098,1,4098,0,
         ctx = build_market_context(ledger, MemoryPriceProvider(bundle))
         self.assertTrue(any("Currency mismatch" in w for w in ctx["pricer"].currency_warnings))
 
+    def test_12_live_rf_etf_presets_and_policy_rate_disclosure(self):
+        """CAD/AUD/HKD use live overnight ETF presets; CHF static policy-rate fallback is disclosed in 0_info.md."""
+        from portfolio_review.cli import _build_info_md
+        from portfolio_review.market.benchmarks import get_benchmark_specs
+
+        self.assertEqual(get_benchmark_specs("CAD")["rf"]["ticker"], "CMR.TO")
+        self.assertEqual(get_benchmark_specs("CAD")["rf"]["mode"], "direct")
+        self.assertEqual(get_benchmark_specs("AUD")["rf"]["ticker"], "AAA.AX")
+        self.assertEqual(get_benchmark_specs("HKD")["rf"]["ticker"], "3053.HK")
+        self.assertEqual(get_benchmark_specs("CHF")["rf"]["mode"], "policy_rate")
+
+        # Full CAD run using CMR.TO live-ETF preset + synthesized QQQ/SPY TR
+        d_sub = _gen_weekdays("2025-01-02", "2025-03-31")
+        ledger_cad = normalize_ledger({
+            "meta": {"broker": "generic_csv", "base_currency": "CAD", "account_type": "cash", "fidelity_mode": "full_ledger", "start_date": "2025-01-02", "end_date": "2025-03-31"},
+            "opening": {"positions": {}, "cash": {"CAD": 20000.0}},
+            "events": [
+                {"date": "2025-01-06", "kind": "trade", "asset_class": "STK", "symbol": "RY.TO", "currency": "CAD", "qty": 50, "price": 170.0, "proceeds": -8500.0, "commission": -5.0},
+            ],
+        })
+        bundle_cad = PriceBundle(
+            close={
+                "RY.TO": _make_series(d_sub, 170.0, drift=0.0005),
+                "QQQ": _make_series(d_sub, 500.0, drift=0.0004),
+                "SPY": _make_series(d_sub, 580.0, drift=0.0003),
+                "CMR.TO": _make_series(d_sub, 50.0, drift=0.0, amp=0.0),
+                "USDCAD=X": {d: 1.40 for d in d_sub},
+            },
+            adjclose={
+                "RY.TO": _make_series(d_sub, 170.0, drift=0.0005),
+                "QQQ": _make_series(d_sub, 500.0, drift=0.0004),
+                "SPY": _make_series(d_sub, 580.0, drift=0.0003),
+                "CMR.TO": _make_series(d_sub, 50.0, drift=0.00012, amp=0.0),
+                "USDCAD=X": {d: 1.40 for d in d_sub},
+            },
+            currencies={"RY.TO": "CAD", "QQQ": "USD", "SPY": "USD", "CMR.TO": "CAD"},
+        )
+        ctx_cad, st_cad, da_cad, dd_cad, _, _ = self._run_full_pipeline(ledger_cad, bundle_cad)
+        info_cad = _build_info_md(ctx_cad, st_cad, da_cad, dd_cad, ["0_info.md", "1_decision_analysis.html", "2_deep_dive.html"])
+        self.assertIn("CMR.TO TR", info_cad)
+        self.assertNotIn("static policy-rate fallback", info_cad)
+
+        # CHF run should clearly disclose the static policy-rate fallback in 0_info.md
+        ledger_chf = normalize_ledger({
+            "meta": {"broker": "generic_csv", "base_currency": "CHF", "account_type": "cash", "fidelity_mode": "full_ledger", "start_date": "2025-01-02", "end_date": "2025-03-31"},
+            "opening": {"positions": {}, "cash": {"CHF": 20000.0}},
+            "events": [
+                {"date": "2025-01-06", "kind": "trade", "asset_class": "STK", "symbol": "NESN.SW", "currency": "CHF", "qty": 50, "price": 80.0, "proceeds": -4000.0, "commission": -5.0},
+            ],
+        })
+        bundle_chf = PriceBundle(
+            close={
+                "NESN.SW": _make_series(d_sub, 80.0, drift=0.0004),
+                "QQQ": _make_series(d_sub, 500.0, drift=0.0004),
+                "SPY": _make_series(d_sub, 580.0, drift=0.0003),
+                "USDCHF=X": {d: 0.90 for d in d_sub},
+            },
+            currencies={"NESN.SW": "CHF", "QQQ": "USD", "SPY": "USD"},
+        )
+        ctx_chf, st_chf, da_chf, dd_chf, _, _ = self._run_full_pipeline(ledger_chf, bundle_chf)
+        info_chf = _build_info_md(ctx_chf, st_chf, da_chf, dd_chf, ["0_info.md", "1_decision_analysis.html", "2_deep_dive.html"])
+        self.assertIn("static policy-rate fallback", info_chf)
+        self.assertIn("workspace/config.json", info_chf)
+
 
 if __name__ == "__main__":
     unittest.main()

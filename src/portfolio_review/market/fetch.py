@@ -4,6 +4,7 @@ import csv
 import datetime as dt
 import json
 import os
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -138,6 +139,18 @@ class LocalPriceProvider(PriceProvider):
         return PriceBundle(close=close, adjclose=adjclose, currencies=currencies)
 
 
+def _build_ssl_context():
+    """Return a strict TLS context, falling back to system /etc/ssl/cert.pem on macOS python.org builds."""
+    paths = ssl.get_default_verify_paths()
+    has_default_ca = bool(
+        (paths.cafile and os.path.exists(paths.cafile))
+        or (paths.capath and os.path.isdir(paths.capath))
+    )
+    if not has_default_ca and os.path.exists("/etc/ssl/cert.pem"):
+        return ssl.create_default_context(cafile="/etc/ssl/cert.pem")
+    return ssl.create_default_context()
+
+
 class YahooProvider(PriceProvider):
     """Pure Python stdlib Yahoo Finance chart fetcher with minor-unit normalization & disk cache."""
 
@@ -149,6 +162,7 @@ class YahooProvider(PriceProvider):
         self.retries = retries
         self.sleep_sec = sleep_sec
         self.force_refresh = force_refresh
+        self._ssl_ctx = _build_ssl_context()
 
     def _fetch_one(self, ticker, p1, p2):
         enc = urllib.parse.quote(ticker, safe="=^.-")
@@ -164,7 +178,7 @@ class YahooProvider(PriceProvider):
         data = None
         for attempt in range(self.retries):
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                with urllib.request.urlopen(req, timeout=self.timeout, context=self._ssl_ctx) as resp:
                     payload = json.loads(resp.read().decode("utf-8"))
                 results = (payload.get("chart") or {}).get("result")
                 if not results:

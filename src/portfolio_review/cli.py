@@ -37,6 +37,7 @@ def _build_info_md(ctx, state, decision_payload, deep_dive_payload, out_files):
     br = deep_dive_payload["bridge"]
     ds = decision_payload["summary"]
     b_ndx = decision_payload["benchmarks"]["ndx"]
+    b_rf = decision_payload["benchmarks"]["rf"]
 
     def fm(x, signed=True):
         return fmt_money(x, cur_spec, signed=signed)
@@ -72,6 +73,13 @@ def _build_info_md(ctx, state, decision_payload, deep_dive_payload, out_files):
     if pricer.currency_warnings:
         for w in pricer.currency_warnings:
             notes.append(f"- **Currency warning:** {w}")
+    if b_rf.get("mode") == "policy_rate":
+        rf_pct = float(b_rf.get("rate", deep_dive_payload["meta"].get("rf_ann", 0.03))) * 100.0
+        notes.append(
+            f"- **Risk-free benchmark (static policy-rate fallback):** Using a constant **{rf_pct:.2f}%/yr** fallback for {cur_spec['code']} "
+            "(built-in live overnight/T-Bill ETF presets cover USD, EUR, GBP, CAD, AUD, and HKD). "
+            "For multi-year historical precision in other currencies, override `benchmarks.rf` in `workspace/config.json` with a local money-market ETF ticker or period policy rate."
+        )
     if state["trade_only"]:
         notes.append(
             "- **Trade-only fidelity:** Deposits/cash balances were not present in the broker export, so implied funding flows were reconstructed from trade outflows and margin interest was disabled."
@@ -98,6 +106,7 @@ def _build_info_md(ctx, state, decision_payload, deep_dive_payload, out_files):
         f"| Analysis period | **{_lab(s0)}, {s0.year} → {_lab(end_d)}, {end_d.year}** |\n"
         f"| Base currency | **{cur_spec['code']} ({cur_spec['symbol']})** |\n"
         f"| Primary benchmark | **{b_ndx['name']}** (`{b_ndx['ticker_label']}`) |\n"
+        f"| Risk-free benchmark | **{b_rf['name']}** (`{b_rf['ticker_label']}`) |\n"
         f"| Cost basis method | **{deep_dive_payload['meta']['cost_basis_method']}** |\n"
         f"| Statement reconciliation | {recon_line} |\n\n"
         f"## Headline Numbers\n"

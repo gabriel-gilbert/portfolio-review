@@ -59,9 +59,37 @@ PYTHONPATH=src python3 -m portfolio_review build --ledger workspace/ledger.json
 
 ### Option B — Universal AI Agent Skill (Any Broker CSV/TSV/XLSX)
 
-- **Claude Code Plugin:** Install directly from this repository (`.claude-plugin/marketplace.json` + `.claude-plugin/plugin.json`), drop your statement in `./workspace/statements/`, and run `/portfolio-review`.
-- **Codex CLI / Cursor / Gemini CLI / Antigravity / OpenCode:** Point your agent at `skills/portfolio-review/SKILL.md` (or open this repo directly — `AGENTS.md` loads automatically).
-- For any unsupported broker CSV/TSV/XLSX (Schwab, Fidelity, DEGIRO, Trading 212, Robinhood, Saxo, etc.), the agent writes a small local converter (`workspace/convert_<broker>.py`) and verifies it deterministically with `validate`.
+#### Claude Code (Plugin)
+Install in one step (replace `<owner>/<repo>` with this GitHub repository):
+```text
+/plugin install portfolio-review --marketplace <owner>/<repo>
+```
+Or test a local clone directly without installing:
+```bash
+claude --plugin-dir /path/to/portfolio-review
+```
+Drop your statement into `./workspace/statements/` in your working folder and invoke **`/portfolio-review:portfolio-review`**.
+
+#### Codex CLI & Antigravity (`agy`) (Global Skill)
+Install the zero-dependency Python package once so `python3 -m portfolio_review` works from any folder:
+```bash
+pip install -e /path/to/portfolio-review
+# Or directly from GitHub:
+# pip install git+https://github.com/<owner>/<repo>.git
+```
+Then symlink the skill directory:
+```bash
+# Codex CLI (verify with `/skills`, invoke with `$portfolio-review`)
+mkdir -p ~/.agents/skills
+ln -sfn /path/to/portfolio-review/skills/portfolio-review ~/.agents/skills/portfolio-review
+
+# Antigravity (agy)
+mkdir -p ~/.gemini/config/skills
+ln -sfn /path/to/portfolio-review/skills/portfolio-review ~/.gemini/config/skills/portfolio-review
+```
+*(Per-project shortcut: symlinking into `<project>/.agents/skills/portfolio-review` is auto-discovered by both Codex CLI and `agy`, or simply open this repo directly — `AGENTS.md` loads automatically across Codex, Cursor, Gemini CLI / Antigravity, and OpenCode.)*
+
+For any unsupported broker CSV/TSV/XLSX (Schwab, Fidelity, DEGIRO, Trading 212, Robinhood, Saxo, etc.), the agent writes a small local converter (`workspace/convert_<broker>.py`) and verifies it deterministically with `validate`.
 
 ---
 
@@ -72,7 +100,7 @@ PYTHONPATH=src python3 -m portfolio_review build --ledger workspace/ledger.json
 | **Built-in Adapters** | IBKR Flex XML (any UI language), IBKR Activity CSV (EN/FR), Generic 10-column CSV (+ `--overlay` post-statement fills) | Named Schwab / Fidelity / DEGIRO / Trading 212 / Robinhood adapters — PRs with **redacted real exports** welcome! |
 | **Other Brokers** | Any CSV/TSV/XLSX via AI-agent converter checked by `validate` (supports `full_ledger` and honest `trade_only` modes) | PDF statements |
 | **Asset Classes** | Stocks, ETFs, ADRs/GDRs, Leveraged ETPs, Equity/Index Options | Spot Crypto (24/7 weekend trading), Futures, CFDs, Bonds |
-| **Currencies** | Any ISO-4217 base currency (USD, EUR, GBP, CHF, CAD, AUD, JPY, etc.), minor-unit normalization (`GBp`/`GBX`, `ZAc`, `ILA`), automatic USD FX triangulation | — |
+| **Currencies & RF Benchmarks** | Any ISO-4217 base currency (`USD`, `EUR`, `GBP`, `CAD`, `AUD`, `HKD`, `CHF`, `JPY`, etc.), minor-unit normalization (`GBp`/`GBX`, `ZAc`, `ILA`), automatic USD FX triangulation; live daily TR overnight/T-Bill ETFs for `USD` (`SGOV`), `EUR` (`XEON.DE`), `GBP` (`CSH2.L`), `CAD` (`CMR.TO`), `AUD` (`AAA.AX`), `HKD` (`3053.HK`), and overridable policy-rate RF fallback for other currencies | — |
 | **Market Data** | Yahoo Finance public chart endpoint (cached locally) OR user-supplied offline CSV/JSON via `--prices` | Paid market-data APIs |
 
 ---
@@ -82,6 +110,7 @@ PYTHONPATH=src python3 -m portfolio_review build --ledger workspace/ledger.json
 - **Local execution:** Your brokerage statements, quantities, cash balances, trade prices, and P&L never leave your machine.
 - **Market price lookups:** By default, historical closes are fetched directly from Yahoo Finance's public chart endpoint using only **ticker symbols and date ranges** — meaning Yahoo can see which tickers you held or traded (never your quantities, cash, or returns). For 100% air-gapped operation, supply your own prices CSV/JSON via `--prices <file> --skip-fetch`.
 - **Option marks between trades:** Because Yahoo Finance does not serve historical option chains, daily option valuations between broker trade dates are Black-Scholes estimates calibrated to the nearest trade mark's implied volatility (disclosed plainly in `0_info.md`).
+- **Risk-free benchmark rates:** For `USD`, `EUR`, `GBP`, `CAD`, `AUD`, and `HKD`, the risk-free curve uses live daily Total-Return (`adjclose`) overnight/T-Bill ETFs from Yahoo Finance. For other base currencies, a constant policy-rate fallback is used and disclosed in `0_info.md` — override `benchmarks.rf` via `--config workspace/config.json` for historical multi-year precision.
 - **Maintenance note:** Because Yahoo Finance's undocumented chart endpoint and broker export headers occasionally change, this tool is designed to be low-maintenance and zero-server-cost with a swappable price provider (`--prices` CSV/JSON fallback).
 
 ---
