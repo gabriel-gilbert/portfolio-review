@@ -16,6 +16,13 @@ Two interactive HTML reports and a CSV ledger, written to a local folder. Every 
 
 <table>
 <tr>
+<td colspan="2" valign="top">
+<a href="https://gabriel-gilbert.github.io/portfolio-review/1_decision_analysis.html"><img src="examples/docs/img/counterfactual-path.png" alt="Counterfactual path: for each day, where the account would have finished if trading had stopped that day, against the live gap to the Nasdaq-100"></a>
+<br><b>Counterfactual path: trading vs. stopping</b><br>
+For every day of the period: where you would have finished against the index if you had stopped trading that day (blue), next to your live gap to the index on that day (amber, dashed). Where the blue line sits above its Dec 31 end point, the trades made afterwards cost money; where it sits below, they added value.
+</td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="https://gabriel-gilbert.github.io/portfolio-review/2_deep_dive.html#sec1"><img src="examples/docs/img/vs-benchmark.png" alt="Account value compared with the same deposits invested in the Nasdaq-100"></a>
 <br><b>You vs. the index</b><br>
