@@ -23,7 +23,7 @@ Works standalone as a zero-dependency Python CLI (`>= 3.10`, pure standard libra
 
 ## Live Demo (Fictional Account, Real 2025 Market Data)
 
-Open `examples/docs/index.html` (or deploy `examples/docs/` via GitHub Pages) to explore both interactive reports built from `examples/demo_ibkr_flex.xml`.
+**[Open the live demo →](https://gabriel-gilbert.github.io/portfolio-review/)** Both interactive reports, built from `examples/demo_ibkr_flex.xml`. Nothing to install. (Offline copy: `examples/docs/index.html`.)
 
 - **Period:** Jan 3 – Dec 31, 2025, a completed past year (reports generated in Dec 2026).
 - **Account:** fictional USD margin account (made-up trades and deposits).
