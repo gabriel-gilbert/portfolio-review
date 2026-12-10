@@ -151,6 +151,30 @@ def _build_ssl_context():
     return ssl.create_default_context()
 
 
+# System CA bundles, tried when Python's own certificate store exists but cannot verify
+# (e.g. Homebrew Python whose OpenSSL certs/ directory is empty).
+_SYSTEM_CA_BUNDLES = (
+    "/etc/ssl/cert.pem",  # macOS, Alpine, BSD
+    "/etc/ssl/certs/ca-certificates.crt",  # Debian / Ubuntu
+    "/etc/pki/tls/certs/ca-bundle.crt",  # RHEL / Fedora
+)
+
+
+def _system_ca_context():
+    """Strict TLS context on the first system CA bundle found, or None."""
+    for path in _SYSTEM_CA_BUNDLES:
+        if os.path.exists(path):
+            return ssl.create_default_context(cafile=path)
+    return None
+
+
+def is_cert_error(ex):
+    """True when `ex` is, or wraps (urllib URLError.reason), a TLS certificate verification failure."""
+    return isinstance(ex, ssl.SSLCertVerificationError) or isinstance(
+        getattr(ex, "reason", None), ssl.SSLCertVerificationError
+    )
+
+
 class YahooProvider(PriceProvider):
     """Pure Python stdlib Yahoo Finance chart fetcher with minor-unit normalization & disk cache."""
 
@@ -163,6 +187,27 @@ class YahooProvider(PriceProvider):
         self.sleep_sec = sleep_sec
         self.force_refresh = force_refresh
         self._ssl_ctx = _build_ssl_context()
+        self._ssl_fallback_used = False
+        self.last_errors = {}
+
+    def _get_json(self, req):
+        """GET and decode JSON. On a certificate error, switch once to the system CA bundle and retry.
+
+        Verification stays on: only the list of trusted certificates changes.
+        """
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout, context=self._ssl_ctx) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as ex:
+            if self._ssl_fallback_used or not is_cert_error(ex):
+                raise
+            self._ssl_fallback_used = True
+            alt = _system_ca_context()
+            if alt is None:
+                raise
+            self._ssl_ctx = alt  # kept for every following ticker
+            with urllib.request.urlopen(req, timeout=self.timeout, context=self._ssl_ctx) as resp:
+                return json.loads(resp.read().decode("utf-8"))
 
     def _fetch_one(self, ticker, p1, p2):
         enc = urllib.parse.quote(ticker, safe="=^.-")
@@ -178,8 +223,7 @@ class YahooProvider(PriceProvider):
         data = None
         for attempt in range(self.retries):
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout, context=self._ssl_ctx) as resp:
-                    payload = json.loads(resp.read().decode("utf-8"))
+                payload = self._get_json(req)
                 results = (payload.get("chart") or {}).get("result")
                 if not results:
                     err_obj = (payload.get("chart") or {}).get("error")
@@ -300,6 +344,7 @@ class YahooProvider(PriceProvider):
             with open(self.cache_path, "w", encoding="utf-8") as f:
                 json.dump(bundle.to_cache_dict(), f)
 
+        self.last_errors = dict(bundle.errors)
         return bundle
 
 
@@ -309,11 +354,13 @@ class CompositePriceProvider(PriceProvider):
     def __init__(self, primary, fallback):
         self.primary = primary
         self.fallback = fallback
+        self.last_errors = {}
 
     def fetch_many(self, tickers, start_date, end_date):
         b1 = self.primary.fetch_many(tickers, start_date, end_date)
         missing = [t for t in tickers if t not in b1.close or not b1.close[t]]
         if not missing:
+            self.last_errors = dict(b1.errors)
             return b1
         b2 = self.fallback.fetch_many(missing, start_date, end_date)
         for t in missing:
@@ -329,4 +376,5 @@ class CompositePriceProvider(PriceProvider):
                 b1.errors.pop(t, None)
             elif t in b2.errors:
                 b1.errors[t] = b2.errors[t]
+        self.last_errors = dict(b1.errors)
         return b1

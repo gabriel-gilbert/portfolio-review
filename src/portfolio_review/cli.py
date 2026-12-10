@@ -24,6 +24,44 @@ def _lab(d):
     return f"{d.strftime('%b')} {d.day}"
 
 
+# KeyError messages raised when market prices or FX rates are missing (benchmarks, pricer, currency).
+_MISSING_DATA_PREFIXES = (
+    "Missing price data",
+    "Missing USD price data",
+    "Missing FX rate",
+    "No Yahoo prices",
+    "No positive broker marks",
+)
+
+
+def missing_market_data_message(ex, fetch_errors):
+    """Readable explanation for a build stopped by missing market data, or None if `ex` is unrelated."""
+    what = str(ex.args[0]) if ex.args else str(ex)
+    if not what.startswith(_MISSING_DATA_PREFIXES):
+        return None
+    lines = [f"ERROR: build stopped, market data is missing. {what}"]
+    if fetch_errors:
+        lines.append(f"Yahoo Finance downloads failed for {len(fetch_errors)} ticker(s):")
+        for t, err in sorted(fetch_errors.items())[:5]:
+            lines.append(f"  {t}: {err}")
+        if len(fetch_errors) > 5:
+            lines.append(f"  ... and {len(fetch_errors) - 5} more")
+    if any("CERTIFICATE_VERIFY_FAILED" in e or "certificate verify failed" in e for e in fetch_errors.values()):
+        lines += [
+            "Python could not verify Yahoo Finance's TLS certificate: its list of trusted certificates is missing.",
+            "How to fix (any one of):",
+            '  - python.org Python on macOS: run "Install Certificates.command" in /Applications/Python 3.x/',
+            "  - point Python at the system list:  SSL_CERT_FILE=/etc/ssl/cert.pem python3 -m portfolio_review build ...",
+            "  - run offline with your own prices:  --prices <file.csv|json> --skip-fetch",
+        ]
+    else:
+        lines += [
+            "How to fix: check your internet connection and ticker symbols (workspace/symbols.json),",
+            "or run offline with your own prices:  --prices <file.csv|json> --skip-fetch",
+        ]
+    return "\n".join(lines)
+
+
 def _build_info_md(ctx, state, decision_payload, deep_dive_payload, out_files):
     cur_spec = ctx["cur_spec"]
     pricer = ctx["pricer"]
@@ -229,22 +267,29 @@ def cmd_build(args):
     else:
         provider = YahooProvider(cache_path=cache_path)
 
-    ctx = build_market_context(
-        ledger=ledger,
-        provider=provider,
-        registry=registry,
-        end_date=args.end or cfg.get("end_date"),
-        benchmark_overrides=cfg.get("benchmarks"),
-        use_adjclose=cfg.get("use_adjclose", True),
-        extra_splits=extra_splits,
-        active_day_thresh=cfg.get("active_day_thresh"),
-    )
+    try:
+        ctx = build_market_context(
+            ledger=ledger,
+            provider=provider,
+            registry=registry,
+            end_date=args.end or cfg.get("end_date"),
+            benchmark_overrides=cfg.get("benchmarks"),
+            use_adjclose=cfg.get("use_adjclose", True),
+            extra_splits=extra_splits,
+            active_day_thresh=cfg.get("active_day_thresh"),
+        )
 
-    state = run_replay(
-        ctx,
-        s0_override=args.start or cfg.get("s0"),
-        rate_override=cfg.get("margin_rates"),
-    )
+        state = run_replay(
+            ctx,
+            s0_override=args.start or cfg.get("s0"),
+            rate_override=cfg.get("margin_rates"),
+        )
+    except KeyError as ex:
+        msg = missing_market_data_message(ex, getattr(provider, "last_errors", None) or {})
+        if msg is None:
+            raise  # not a missing-data error: keep the full traceback
+        print(msg, file=sys.stderr)
+        return 1
 
     da_payload, internals = compute_decision_analysis(
         ctx, state, phases_override=cfg.get("phases")

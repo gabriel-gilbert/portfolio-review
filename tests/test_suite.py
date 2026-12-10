@@ -3,15 +3,23 @@
 Run with:
   PYTHONPATH=src python3 -m unittest discover -s tests -v
 """
+import contextlib
 import csv
 import datetime as dt
+import io
 import json
 import math
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
+
+from portfolio_review import cli
+from portfolio_review.market import fetch
 
 from portfolio_review.adapters import detect_adapter
 from portfolio_review.adapters.generic_csv import GenericCSVAdapter, load_overlay_events
@@ -706,6 +714,123 @@ Forex Balances,Data,Forex,USD,USD,4098,1,4098,1,4098,0,
         expected = 200 * yahoo_close[self.dates[-1]] - 20 * raw_unadj[buy_d]
         by_sym = {r["sym"]: r for r in da["cf"]["cash"]["by_symbol"]}
         self.assertLess(abs(by_sym["SPLX"]["buy"] - expected), 2.0)
+
+
+class TestYahooDownloadErrors(unittest.TestCase):
+    """Price downloads when Python cannot verify Yahoo's TLS certificate (no network used)."""
+
+    CERT_ERR = "certificate verify failed: unable to get local issuer certificate"
+
+    def _cert_error(self):
+        return urllib.error.URLError(ssl.SSLCertVerificationError(1, self.CERT_ERR))
+
+    def test_15_cert_error_falls_back_to_system_ca_once(self):
+        """A certificate failure switches once to the system CA bundle; later tickers reuse it."""
+        payload = {"chart": {"result": [{
+            "meta": {"gmtoffset": 0, "currency": "USD"},
+            "timestamp": [1736121600, 1736208000],  # 2025-01-06, 2025-01-07 (UTC)
+            "indicators": {"quote": [{"close": [500.0, 505.0]}], "adjclose": [{"adjclose": [500.0, 505.0]}]},
+        }]}}
+
+        class _Resp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self):
+                return json.dumps(payload).encode("utf-8")
+
+        system_ctx = object()
+        contexts = []
+
+        def fake_urlopen(req, timeout=None, context=None):
+            contexts.append(context)
+            if context is not system_ctx:
+                raise self._cert_error()
+            return _Resp()
+
+        prov = fetch.YahooProvider(retries=1, sleep_sec=0)
+        with mock.patch.object(fetch, "_system_ca_context", return_value=system_ctx), \
+                mock.patch.object(fetch.urllib.request, "urlopen", side_effect=fake_urlopen):
+            res1, err1 = prov._fetch_one("QQQ", 1736000000, 1736300000)
+            res2, err2 = prov._fetch_one("SPY", 1736000000, 1736300000)
+
+        self.assertIsNone(err1)
+        self.assertIsNone(err2)
+        self.assertEqual(res1[0], {"2025-01-06": 500.0, "2025-01-07": 505.0})
+        self.assertTrue(prov._ssl_fallback_used)
+        # QQQ: default store fails, system store succeeds. SPY: system store straight away.
+        self.assertEqual(len(contexts), 3)
+        self.assertIs(contexts[1], system_ctx)
+        self.assertIs(contexts[2], system_ctx)
+
+    def test_16_non_cert_error_keeps_default_store(self):
+        """Network errors other than certificates do not switch the certificate store."""
+        prov = fetch.YahooProvider(retries=2, sleep_sec=0)
+        with mock.patch.object(fetch, "_system_ca_context") as system_ca, \
+                mock.patch.object(fetch.urllib.request, "urlopen", side_effect=urllib.error.URLError("timed out")), \
+                mock.patch.object(fetch.time, "sleep"):
+            res, err = prov._fetch_one("QQQ", 1, 2)
+        self.assertIsNone(res)
+        self.assertIn("timed out", err)
+        self.assertFalse(prov._ssl_fallback_used)
+        system_ca.assert_not_called()
+
+    def test_17_cert_error_on_both_stores_stops_after_retries(self):
+        """If the system store fails too, the download gives up after the normal retries (no loop)."""
+        calls = []
+
+        def always_cert_error(req, timeout=None, context=None):
+            calls.append(context)
+            raise self._cert_error()
+
+        prov = fetch.YahooProvider(retries=2, sleep_sec=0)
+        with mock.patch.object(fetch, "_system_ca_context", return_value=object()), \
+                mock.patch.object(fetch.urllib.request, "urlopen", side_effect=always_cert_error), \
+                mock.patch.object(fetch.time, "sleep"):
+            res, err = prov._fetch_one("QQQ", 1, 2)
+        self.assertIsNone(res)
+        self.assertIn("certificate verify failed", err)
+        self.assertEqual(len(calls), 3)  # attempt 1: default + system store; attempt 2: system store
+
+    def test_18_build_reports_missing_prices_without_traceback(self):
+        """`build` stops with the cause and the fixes when every download fails, instead of a KeyError."""
+        cert_err = f"<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] {self.CERT_ERR}>"
+
+        class _FailingYahoo(PriceProvider):
+            def __init__(self, *args, **kwargs):
+                self.last_errors = {}
+
+            def fetch_many(self, tickers, start_date, end_date):
+                bundle = PriceBundle()
+                for t in tickers:
+                    bundle.errors[t] = cert_err
+                self.last_errors = dict(bundle.errors)
+                return bundle
+
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        demo_xml = os.path.join(repo_root, "examples", "demo_ibkr_flex.xml")
+        with tempfile.TemporaryDirectory() as td:
+            ledger_path = os.path.join(td, "ledger.json")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(["import", demo_xml, "--out", ledger_path]), 0)
+            err = io.StringIO()
+            with mock.patch.object(cli, "YahooProvider", _FailingYahoo), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                rc = cli.main([
+                    "build", "--ledger", ledger_path,
+                    "--cache", os.path.join(td, "price_cache.json"), "--out", os.path.join(td, "out"),
+                ])
+        msg = err.getvalue()
+        self.assertEqual(rc, 1)
+        self.assertIn("market data is missing", msg)
+        self.assertIn("QQQ", msg)
+        self.assertIn("SSL_CERT_FILE=/etc/ssl/cert.pem", msg)
+        self.assertNotIn("Traceback", msg)
+        # Unrelated KeyErrors are not disguised as missing data
+        self.assertIsNone(cli.missing_market_data_message(KeyError("unrelated"), {}))
 
 
 if __name__ == "__main__":
