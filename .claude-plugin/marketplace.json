@@ -1,6 +1,6 @@
 {
   "name": "portfolio-review-marketplace",
-  "description": "Local counterfactual portfolio decision analysis and return bridge plugin from your own broker export.",
+  "description": "Portfolio Review: a local performance review of your own broker export.",
   "owner": {
     "name": "Gabriel Gilbert"
   },
@@ -8,7 +8,7 @@
     {
       "name": "portfolio-review",
       "source": "./",
-      "description": "Show any self-directed investor, day by day, whether their trades beat freezing their portfolio or holding the index — running locally on their own broker export.",
+      "description": "Local performance review of your own broker export: trade-by-trade counterfactuals (vs. no trading or an index), return attribution (selection, leverage, financing), risk & drawdown, correlations, exposure, P&L and trading habits.",
       "version": "0.1.0"
     }
   ]

@@ -1,7 +1,7 @@
 {
   "name": "portfolio-review",
   "version": "0.1.0",
-  "description": "Local counterfactual portfolio decision analysis and return bridge from your broker export.",
+  "description": "Local performance review of your own broker export: trade-by-trade counterfactuals, return attribution, risk & drawdown, correlations, exposure, P&L and trading habits.",
   "author": {
     "name": "Gabriel Gilbert"
   },
