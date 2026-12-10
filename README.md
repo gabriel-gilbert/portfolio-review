@@ -14,6 +14,8 @@ It runs entirely on your computer: a zero-dependency Python CLI (Python 3.10+, s
 
 Two interactive HTML reports and a CSV ledger, written to a local folder. Every figure comes from the Python engine and passes automated accounting checks (reconciliation with your statement, exact sums across every view) before the reports are written.
 
+**The screenshots below are examples: a few sections out of two much longer reports.** To see everything, with hover details and the switch between Nasdaq-100, S&P 500, risk-free and cash, **[open the live demo](https://gabriel-gilbert.github.io/portfolio-review/)** (fictional account, real 2025 market data). Click any screenshot to open that section in the demo.
+
 <table>
 <tr>
 <td colspan="2" valign="top">
@@ -60,7 +62,7 @@ Holding periods, win rate, what happened after you sold, and trading and financi
 </tr>
 </table>
 
-Also in the reports: whether your decisions improve over time (phases and rolling efficiency), decision quality by leverage level, an option exit-timing audit, decision impact per stock, and a full daily decision ledger (also exported as `decision_ledger.csv`).
+**Not shown above, also in the reports:** whether your decisions improve over time (phases and rolling efficiency), decision quality by leverage level, an option exit-timing audit, decision impact per stock, rolling volatility against the benchmark, and a full daily decision ledger (also exported as `decision_ledger.csv`). **[Explore all sections in the live demo →](https://gabriel-gilbert.github.io/portfolio-review/)**
 
 ---
 
