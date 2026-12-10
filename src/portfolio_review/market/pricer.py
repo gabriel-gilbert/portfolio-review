@@ -105,6 +105,7 @@ class MarketPricer:
                 broker_splits.setdefault(sym_k, []).append((sd, float(ratio)))
 
         self.series = {}
+        self.split_events = {}  # ledger symbol -> [(iso_date, ratio)] un-adjusted in self.series
         # Load all fetched tickers keyed both by ticker and by ledger symbol
         for t, close_map in bundle.close.items():
             if close_map:
@@ -118,6 +119,8 @@ class MarketPricer:
                 for sd, ratio in all_sps:
                     ser.v = [v * ratio if k < sd else v for k, v in zip(ser.k, ser.v)]
                 self.series[sym] = ser
+                if all_sps:
+                    self.split_events[sym] = list(all_sps)
 
         # Diagnostics for 0_info.md transparency disclosures
         self.interpolated_symbols = set()
@@ -195,6 +198,15 @@ class MarketPricer:
                 return self._interp_marks(sym, date)
             return self.series[sym].at(date)
         return self._interp_marks(sym, date)
+
+    def split_adjusted_stock_px(self, sym, date):
+        """Stock price on the latest share basis (for return-based statistics across split dates)."""
+        px = self.stock_px(sym, date)
+        d_s = date.isoformat() if isinstance(date, dt.date) else str(date)
+        for sd, ratio in self.split_events.get(sym, []):
+            if d_s < sd:
+                px /= ratio
+        return px
 
     def opt_px(self, sym, date):
         """Per-share option value (multiply by multiplier for contract value)."""

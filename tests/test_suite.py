@@ -371,6 +371,11 @@ Forex Balances,Data,Forex,USD,USD,4098,1,4098,1,4098,0,
         nav_pre = state["nav"][dt.date(2025, 3, 31)]
         nav_post = state["nav"][dt.date(2025, 4, 1)]
         self.assertLess(abs(nav_post - nav_pre) / nav_pre, 0.03)
+        # Correlation/volatility inputs stay on one share basis (no artificial -75% "return" on the split date)
+        c_dates = dd["corr"]["dates"]
+        c_px = dd["corr"]["px"]["SPLT"]
+        i_split = c_dates.index(split_d)
+        self.assertLess(abs(c_px[i_split] / c_px[i_split - 1] - 1.0), 0.03)
 
     def test_06_corp_actions_and_withdrawal(self):
         """Rename, spinoff, merger (stock+cash), delisting, and a large mid-year withdrawal."""
@@ -625,6 +630,82 @@ Forex Balances,Data,Forex,USD,USD,4098,1,4098,1,4098,0,
         info_chf = _build_info_md(ctx_chf, st_chf, da_chf, dd_chf, ["0_info.md", "1_decision_analysis.html", "2_deep_dive.html"])
         self.assertIn("static policy-rate fallback", info_chf)
         self.assertIn("workspace/config.json", info_chf)
+
+    def test_13_itm_call_exercised_into_stock(self):
+        """Long call auto-exercised at expiry (IBKR 'Ex'): option leg at 0 + stock bought at strike, legs conserve."""
+        stk = _make_series(self.dates, 100.0, drift=0.0012, amp=0.01)
+        exp_d = "2025-04-18"
+        strike = 100.0
+        self.assertGreater(stk[exp_d], strike + 1.0)  # finishes in the money
+        intrinsic = round(stk[exp_d] - strike, 2)
+        ledger = normalize_ledger({
+            "meta": {"broker": "generic_csv", "base_currency": "USD", "account_type": "margin", "fidelity_mode": "full_ledger", "start_date": "2025-01-02", "end_date": "2025-06-30"},
+            "opening": {"positions": {}, "cash": {"USD": 20000.0}},
+            "events": [
+                {"date": "2025-01-10", "kind": "trade", "asset_class": "STK", "symbol": "EXRC", "currency": "USD", "qty": 50, "price": stk["2025-01-10"], "proceeds": -50 * stk["2025-01-10"], "commission": -1.0},
+                {"date": "2025-02-03", "kind": "trade", "asset_class": "OPT", "symbol": "EXRC 18APR25 100 C", "currency": "USD", "qty": 2, "price": 6.0, "proceeds": -1200.0, "commission": -2.0, "codes": ["O"]},
+                {"date": "2025-03-10", "kind": "trade", "asset_class": "OPT", "symbol": "EXRC 18APR25 100 C", "currency": "USD", "qty": -1, "price": 9.0, "proceeds": 900.0, "commission": -1.0, "codes": ["C"]},
+                {"date": exp_d, "kind": "trade", "asset_class": "OPT", "symbol": "EXRC 18APR25 100 C", "currency": "USD", "qty": -1, "price": 0.0, "proceeds": 0.0, "commission": 0.0, "codes": ["C", "Ex"]},
+                {"date": exp_d, "kind": "trade", "asset_class": "STK", "symbol": "EXRC", "currency": "USD", "qty": 100, "price": strike, "proceeds": -100 * strike, "commission": 0.0, "codes": ["O", "Ex"]},
+            ],
+        })
+        bundle = PriceBundle(
+            close={
+                "EXRC": stk,
+                "QQQ": _make_series(self.dates, 500.0, drift=0.0005),
+                "SPY": _make_series(self.dates, 580.0, drift=0.0004),
+                "SGOV": _make_series(self.dates, 100.0, drift=0.00015, amp=0.0),
+                "USDEUR=X": {d: 0.92 for d in self.dates},
+            },
+            adjclose={
+                "QQQ": _make_series(self.dates, 500.0, drift=0.0005),
+                "SPY": _make_series(self.dates, 580.0, drift=0.0004),
+                "SGOV": _make_series(self.dates, 100.0, drift=0.00015, amp=0.0),
+            },
+        )
+        _, state, da, _, _, _ = self._run_full_pipeline(ledger, bundle)
+        self.assertEqual(state["snaps"][-1]["pos"]["EXRC"], 150.0)
+        self.assertNotIn("EXRC 18APR25 100 C", state["snaps"][-1]["pos"])
+        rows = {r["d"]: r for r in da["opt_timing"]["rows"]}
+        # Exercising at expiry == holding to expiry; realized = half the premium paid (+ fees) + intrinsic handed to stock
+        self.assertEqual(rows[exp_d]["vs_expiry_base"], 0)
+        self.assertEqual(rows[exp_d]["realized_base"], round(-600.0 - 1.0 + intrinsic * 100.0))
+
+    def test_14_pre_split_buy_scored_on_post_split_shares(self):
+        """A buy made before a 10:1 split must be frozen as 10x the shares at the post-split end price."""
+        split_d = "2025-04-01"
+        raw_unadj = _make_series(self.dates, 900.0, drift=0.0004, amp=0.01)
+        yahoo_close = {d: v / 10.0 for d, v in raw_unadj.items()}
+        buy_d = "2025-01-10"
+        ledger = normalize_ledger({
+            "meta": {"broker": "generic_csv", "base_currency": "USD", "account_type": "cash", "fidelity_mode": "full_ledger", "start_date": "2025-01-02", "end_date": "2025-06-30"},
+            "opening": {"positions": {}, "cash": {"USD": 30000.0}},
+            "events": [
+                {"date": buy_d, "kind": "trade", "asset_class": "STK", "symbol": "SPLX", "currency": "USD", "qty": 20, "price": raw_unadj[buy_d], "proceeds": -20 * raw_unadj[buy_d], "commission": 0.0},
+            ],
+            "corp_actions": [{"date": split_d, "kind": "split", "symbol": "SPLX", "ratio": 10.0}],
+        })
+        bundle = PriceBundle(
+            close={
+                "SPLX": yahoo_close,
+                "QQQ": _make_series(self.dates, 500.0, drift=0.0005),
+                "SPY": _make_series(self.dates, 580.0, drift=0.0004),
+                "SGOV": _make_series(self.dates, 100.0, drift=0.00015, amp=0.0),
+                "USDEUR=X": {d: 0.92 for d in self.dates},
+            },
+            adjclose={
+                "QQQ": _make_series(self.dates, 500.0, drift=0.0005),
+                "SPY": _make_series(self.dates, 580.0, drift=0.0004),
+                "SGOV": _make_series(self.dates, 100.0, drift=0.00015, amp=0.0),
+            },
+            splits={"SPLX": [(split_d, 10.0)]},
+        )
+        _, state, da, _, _, _ = self._run_full_pipeline(ledger, bundle)
+        self.assertEqual(state["snaps"][-1]["pos"]["SPLX"], 200.0)
+        # vs. Cash (0%): the buy's value = 200 post-split shares at the end close - cost (no pre-split 20-share undercount)
+        expected = 200 * yahoo_close[self.dates[-1]] - 20 * raw_unadj[buy_d]
+        by_sym = {r["sym"]: r for r in da["cf"]["cash"]["by_symbol"]}
+        self.assertLess(abs(by_sym["SPLX"]["buy"] - expected), 2.0)
 
 
 if __name__ == "__main__":

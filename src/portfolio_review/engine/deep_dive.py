@@ -399,6 +399,42 @@ def compute_deep_dive(ctx, state, decision_payload, cost_basis_method=None):
         "spx": risk_stats("spx"),
     }
 
+    # Rolling annualized volatility (Section 05): exactly the same weekday returns & annualization as
+    # risk_stats above, so a window spanning every return reproduces the Risk table's Ann. Vol.
+    # Values are rounded to 0.1% so displayed gaps (actual - benchmark) and their split
+    # (1x picks - benchmark) + (actual - 1x picks) add up exactly on screen.
+    vol_windows = (21, 63)
+
+    def _wk_rets(key):
+        rets = [None]
+        for i in range(1, len(out_wk)):
+            prev = 1.0 + out_wk[i - 1][key]
+            rets.append((1.0 + out_wk[i][key]) / prev - 1.0 if prev > 1e-9 else None)
+        return rets
+
+    def _ann_vol(xs):
+        n = len(xs)
+        if n < 2:
+            return 0.0
+        mu = sum(xs) / n
+        return math.sqrt(sum((r - mu) ** 2 for r in xs) / (n - 1)) * math.sqrt(ann_freq)
+
+    wk_rets = {k: _wk_rets(k) for k in ("act", "pick", "nq", "spx")}
+    vol_roll = {
+        "d": [p["d"] for p in out_wk],
+        "windows": list(vol_windows),
+        "full": {k: round(_ann_vol([r for r in rs if r is not None]), 4) for k, rs in wk_rets.items()},
+    }
+    for w in vol_windows:
+        cols = {}
+        for k, rs in wk_rets.items():
+            col = []
+            for i in range(len(rs)):
+                win = [r for r in rs[max(1, i - w + 1):i + 1] if r is not None] if i >= w else []
+                col.append(round(_ann_vol(win), 3) if len(win) == w else None)
+            cols[k] = col
+        vol_roll[f"w{w}"] = cols
+
     ext_dep_since_s0 = sum(dep[d] for d in days)
     prior_nav_s0 = nav[s0] - dep[s0]
     meta = {
@@ -871,7 +907,7 @@ def compute_deep_dive(ctx, state, decision_payload, cost_basis_method=None):
         elif s == "__BENCH_SPX__":
             corr_px[s] = [round(benchmarks.at("spx", dd), 4) for dd in corr_dates]
         else:
-            corr_px[s] = [round(pricer.stock_px(s, dd), 4) for dd in corr_dates]
+            corr_px[s] = [round(pricer.split_adjusted_stock_px(s, dd), 4) for dd in corr_dates]
 
     corr_curs = sorted({x["cur"] for x in corr_items if x["cur"] != base_cur} | ({"USD"} if base_cur != "USD" else set()))
     corr_fx = {c: [round(fx.rate(c, dd), 7) for dd in corr_dates] for c in corr_curs}
@@ -910,6 +946,7 @@ def compute_deep_dive(ctx, state, decision_payload, cost_basis_method=None):
         "bridge": bridge,
         "bridge_spx": bridge_spx,
         "risk": risk,
+        "vol_roll": vol_roll,
         "corr": corr_payload,
         "stocks": stocks,
         "themes": themes,

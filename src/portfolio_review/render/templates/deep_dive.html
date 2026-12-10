@@ -716,8 +716,8 @@ details.meth-box[open] ul.meth{margin-top:12px}
   <div class="callout standalone" id="k3"></div>
 
   <!-- Section 05: Exposure Over Time -->
-  <h2 class="sec" id="sec5"><span class="sec-num">05</span><span>Exposure &amp; Leverage Over Time</span></h2>
-  <p class="sec-sub">Compares <b>Gross</b> (longs + |shorts|), <b>Net (longs − shorts)</b>, and <b>Effective</b> (scaling leveraged ETPs by their leverage factor). Hover either chart to inspect the aligned timeline.</p>
+  <h2 class="sec" id="sec5"><span class="sec-num">05</span><span>Exposure, Leverage &amp; Volatility Over Time</span></h2>
+  <p class="sec-sub">Compares <b>Gross</b> (longs + |shorts|), <b>Net (longs − shorts)</b>, and <b>Effective</b> (scaling leveraged ETPs by their leverage factor), then tracks <b>rolling volatility</b> against the selected benchmark. Hover any chart to inspect the aligned timeline.</p>
   <div class="card">
     <div class="card-hdr">
       <div>
@@ -738,6 +738,29 @@ details.meth-box[open] ul.meth{margin-top:12px}
       <div class="legend" id="lgR" style="margin-bottom:0"></div>
     </div>
     <svg id="cR" width="100%" height="186"></svg>
+    <div class="tip"></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div>
+        <h3>Portfolio Volatility Over Time</h3>
+        <p class="note" style="margin-bottom:0" id="volNote"></p>
+      </div>
+      <div class="seg" id="segVolWin"></div>
+    </div>
+    <div class="legend" id="lgV"></div>
+    <svg id="cV" width="100%" height="238"></svg>
+    <div class="tip"></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div>
+        <h3 id="volGapTitle">Volatility Gap vs. the Benchmark</h3>
+        <p class="note" style="margin-bottom:0" id="volGapNote"></p>
+      </div>
+    </div>
+    <div class="legend" id="lgVG"></div>
+    <svg id="cVG" width="100%" height="238"></svg>
     <div class="tip"></div>
   </div>
 
@@ -1776,6 +1799,279 @@ lineChart('cR', sR, (v, f) => pct(v, f ? 1 : 0).replace('+0%', '0%'), {
   tipTag: p => `NAV ${money(p.nav)}`,
   tipFoot: p => `Gross lev: <b>${p.lev.toFixed(2)}×</b> · Effective: <b>${p.eff_lev.toFixed(2)}×</b>`
 });
+
+// ---------- Section 05b: Rolling Volatility & Volatility Gap vs. the selected benchmark
+// Same date axis, margins and synced crosshair ('exp' group) as the exposure charts above.
+function volChart(id, cfgFn) {
+  const svg = document.getElementById(id), tip = svg.nextElementSibling;
+  const P = P_SERIES;
+  const xs = P.map(p => Date.parse(p.d + 'T00:00:00Z'));
+  const t0 = xs[0], t1 = Math.max(xs[xs.length - 1], t0 + 86400000);
+  const state = { draw: null, setSync: null };
+  (syncGroups.exp = syncGroups.exp || []).push(state);
+
+  function draw() {
+    if (!P.length) return;
+    const cfg = cfgFn();
+    const lines = cfg.lines || [], bars = cfg.bars || [], refs = cfg.refs || [];
+    const W = svg.clientWidth || 960, H = +svg.getAttribute('height');
+    const m = { l: 64, r: syncR, t: 16, b: 26 };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const X = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r);
+    const first = P.findIndex(p => lines.some(s => s.get(p) != null) || bars.some(b => b.get(p) != null));
+
+    const vals = refs.map(r => r.v);
+    P.forEach(p => {
+      lines.forEach(s => { const v = s.get(p); if (v != null) vals.push(v); });
+      let up = 0, dn = 0;
+      bars.forEach(b => { const v = b.get(p); if (v != null) { if (v >= 0) up += v; else dn += v; } });
+      vals.push(up, dn);
+    });
+    const sc = niceScale(Math.min(...vals, 0), Math.max(...vals, 0.01), 5, 0.08);
+    const y0 = sc.mn, y1 = sc.mx > sc.mn ? sc.mx : sc.mn + sc.step, st = sc.step;
+    const Y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b);
+
+    let html = '';
+    const areaLine = lines.find(s => s.area), gradId = 'volArea_' + id;
+    if (areaLine) {
+      html += `<defs><linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="${m.t}" x2="0" y2="${H - m.b}">
+        <stop offset="0%" stop-color="${areaLine.color}" stop-opacity=".20"/>
+        <stop offset="100%" stop-color="${areaLine.color}" stop-opacity=".01"/>
+      </linearGradient></defs>`;
+    }
+    const refSet = new Set(refs.map(r => Math.round(r.v * 1e6)));
+    for (let v = y0; v <= y1 + st / 1e6; v += st) {
+      const vv = Math.abs(v) < 1e-9 ? 0 : v, yy = Y(vv);
+      if (!refSet.has(Math.round(vv * 1e6))) html += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--grid)" stroke-dasharray="2 3"/>`;
+      html += `<text x="${m.l - 9}" y="${(yy + 3.8).toFixed(1)}" text-anchor="end">${cfg.fmtAxis(vv, st)}</text>`;
+    }
+    if (first > 0) {
+      const xa = X(xs[0]), xb = X(xs[first]);
+      html += `<rect x="${xa.toFixed(1)}" y="${m.t}" width="${Math.max(0, xb - xa).toFixed(1)}" height="${H - m.t - m.b}" fill="var(--grid)" fill-opacity=".7"/>`;
+      if (xb - xa > 70) html += `<text x="${(xa + 6).toFixed(1)}" y="${m.t + 12}" style="font-size:11px;font-weight:600;fill:var(--ink3)">${cfg.warmLabel}</text>`;
+    }
+
+    const dS = new Date(t0), dE = new Date(t1), multiYr = dE.getUTCFullYear() > dS.getUTCFullYear();
+    let lastTX = -999;
+    for (let yr = dS.getUTCFullYear(); yr <= dE.getUTCFullYear(); yr++) {
+      for (let mo = 0; mo < 12; mo++) {
+        const dm = Date.UTC(yr, mo, 1);
+        if (dm >= t0 && dm <= t1) {
+          const tx = X(dm);
+          if (tx - lastTX >= 42) {
+            const ml = multiYr && mo === 0 ? `${MO_SHORT[mo]} '${String(yr).slice(2)}` : MO_SHORT[mo];
+            html += `<text x="${tx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${ml}</text>`;
+            lastTX = tx;
+          }
+        }
+      }
+    }
+
+    if (bars.length) {
+      const bw = Math.max(1, (W - m.l - m.r) / Math.max(1, P.length) * 0.72);
+      P.forEach((p, i) => {
+        let up = 0, dn = 0;
+        const cx = X(xs[i]);
+        bars.forEach(b => {
+          const v = b.get(p);
+          if (v == null || Math.abs(v) < 1e-12) return;
+          const base = v >= 0 ? up : dn, top = base + v;
+          if (v >= 0) up = top; else dn = top;
+          const ya = Y(base), yb = Y(top);
+          html += `<rect x="${(cx - bw / 2).toFixed(2)}" y="${Math.min(ya, yb).toFixed(2)}" width="${bw.toFixed(2)}" height="${Math.abs(yb - ya).toFixed(2)}" fill="${b.color}" fill-opacity=".78"/>`;
+        });
+      });
+    }
+    refs.forEach(r => {
+      const yy = Y(r.v);
+      html += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--ink3)" stroke-opacity=".55" stroke-width="1.1"${r.dash ? ' stroke-dasharray="4 3"' : ''}/>`;
+    });
+
+    const runsOf = s => {
+      const out = []; let cur = null;
+      P.forEach((p, i) => {
+        if (s.get(p) == null) { cur = null; return; }
+        if (!cur) { cur = []; out.push(cur); }
+        cur.push(i);
+      });
+      return out;
+    };
+    const ends = [];
+    lines.forEach((s, si) => {
+      const runs = runsOf(s);
+      if (s.area) {
+        const yBase = Y(Math.max(y0, 0)).toFixed(1);
+        runs.forEach(r => {
+          const ptsA = r.map(i => `${X(xs[i]).toFixed(1)},${Y(s.get(P[i])).toFixed(1)}`);
+          html += `<path d="M${X(xs[r[0]]).toFixed(1)},${yBase} L${ptsA.join(' L')} L${X(xs[r[r.length - 1]]).toFixed(1)},${yBase} Z" fill="url(#${gradId})"/>`;
+        });
+      }
+      const dStr = runs.map(r => r.map((i, j) => (j ? 'L' : 'M') + X(xs[i]).toFixed(1) + ',' + Y(s.get(P[i])).toFixed(1)).join('')).join('');
+      const sw = s.width || (si === 0 ? 2.25 : 1.9);
+      if (dStr) html += `<path d="${dStr}" fill="none" stroke="${s.color}" stroke-width="${sw}"${s.dash ? ' stroke-dasharray="5 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (runs.length) {
+        const li = runs[runs.length - 1][runs[runs.length - 1].length - 1], lv = s.get(P[li]);
+        ends.push({ y: Y(lv), t: s.name + ' ' + cfg.fmtVal(lv), c: s.color });
+      }
+    });
+    refs.forEach(r => { if (r.label) ends.push({ y: Y(r.v), t: r.label, c: 'var(--ink3)' }); });
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+    const maxY = H - m.b - 2;
+    if (ends.length && ends[ends.length - 1].y > maxY) {
+      const shift = ends[ends.length - 1].y - maxY;
+      ends.forEach(e => e.y -= shift);
+    }
+    ends.forEach(e => {
+      html += `<text x="${(W - m.r + 8).toFixed(1)}" y="${(e.y + 3.8).toFixed(1)}" class="end-lab" style="fill:${e.c}">${e.t}</text>`;
+    });
+    if (first < 0) {
+      html += `<text x="${((m.l + W - m.r) / 2).toFixed(1)}" y="${(H / 2).toFixed(1)}" text-anchor="middle" style="fill:var(--ink3)">${cfg.emptyLabel}</text>`;
+    }
+
+    html += `<line class="cr" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink3)" stroke-dasharray="3 3" stroke-opacity=".7" style="display:none"/>`;
+    lines.forEach((s, k) => {
+      html += `<circle class="dt" r="${k === 0 ? 4.5 : 3.8}" fill="${s.color}" stroke="var(--surface)" stroke-width="2" style="display:none"/>`;
+    });
+    html += `<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" style="cursor:crosshair"/>`;
+    svg.innerHTML = html;
+
+    const cr = svg.querySelector('.cr'), dots = [...svg.querySelectorAll('.dt')], hit = svg.querySelector('.hit');
+    state.setSync = idx => {
+      if (idx == null) { cr.style.display = 'none'; dots.forEach(d => d.style.display = 'none'); return; }
+      const p = P[idx], px = X(xs[idx]);
+      cr.setAttribute('x1', px); cr.setAttribute('x2', px); cr.style.display = '';
+      lines.forEach((s, k) => {
+        const v = s.get(p);
+        if (v == null) { dots[k].style.display = 'none'; return; }
+        dots[k].setAttribute('cx', px); dots[k].setAttribute('cy', Y(v)); dots[k].style.display = '';
+      });
+    };
+    hit.onmousemove = e => {
+      const rect = svg.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (W / rect.width);
+      let bi = 0, bd = 1e9;
+      for (let j = 0; j < xs.length; j++) { const dd = Math.abs(X(xs[j]) - mx); if (dd < bd) { bd = dd; bi = j; } }
+      syncGroups.exp.forEach(s2 => s2.setSync && s2.setSync(bi));
+      const p = P[bi], tp = cfg.tip(p);
+      tip.innerHTML =
+        `<div class="tip-title"><span>${fmtD(p.d)} ${p.d.slice(0, 4)}</span><span class="sm">${tp.tag || ''}</span></div>` +
+        tp.rows.map(r => `<div class="tip-row"><span><i class="tip-dot" style="background:${r[1]}"></i>${r[0]}</span><b>${r[2]}</b></div>`).join('') +
+        (tp.foot ? `<div class="tip-foot">${tp.foot}</div>` : '');
+      placeTip(tip, e.clientX, e.clientY);
+    };
+    hit.onmouseleave = () => {
+      tip.style.display = 'none';
+      syncGroups.exp.forEach(s2 => s2.setSync && s2.setSync(null));
+    };
+  }
+  state.draw = draw;
+  draw();
+  window.addEventListener('resize', draw);
+  return state;
+}
+
+(function () {
+  const VR = A.vol_roll;
+  const elV = document.getElementById('cV'), elG = document.getElementById('cVG');
+  if (!VR || !VR.d || !VR.d.length || !VR.windows || !VR.windows.length) {
+    [elV, elG].forEach(el => { el.closest('.card').style.display = 'none'; });
+    return;
+  }
+  const RK = A.risk;
+  const idxOf = new Map(VR.d.map((d, i) => [d, i]));
+  const usable = VR.windows.filter(w => ((VR['w' + w] || {}).act || []).some(v => v != null));
+  let win = usable.length ? usable[0] : VR.windows[0];
+  const at = (k, p) => { const i = idxOf.get(p.d), col = (VR['w' + win] || {})[k]; return (i == null || !col) ? null : col[i]; };
+  // Inputs are rounded to 0.1% in Python, so each displayed gap equals the difference of the displayed vols
+  const gapOf = (a, b) => (a == null || b == null) ? null : Math.round((a - b) * 1000) / 1000;
+  const volTxt = v => v == null ? '–' : (v * 100).toFixed(1) + '%';
+  const gapTxt = v => v == null ? '–' : pts(v);
+  const winShort = w => w === 21 ? '1M' : w === 63 ? '3M' : w + 'd';
+  const winLong = w => (w === 21 ? '1-month' : w === 63 ? '3-month' : w + '-weekday') + ` (${w} weekdays)`;
+  const tableVol = k => Math.round(RK[k].vol * 100);   // the integer % shown in the Risk table
+  const ptsInt = r => (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + ' pts';
+  const ptsAxis = (v, st) => {
+    const dec = Math.abs(st * 100 - Math.round(st * 100)) > 1e-6 ? 1 : 0;
+    const r = +(v * 100).toFixed(dec);
+    return r === 0 ? '0 pts' : (r > 0 ? '+' : '−') + Math.abs(r).toFixed(dec) + ' pts';
+  };
+
+  const cfgV = () => {
+    const B = curBench(), bk = B.retKey;
+    return {
+      lines: [
+        { name: 'Portfolio', color: 'var(--s1)', area: true, get: p => at('act', p) },
+        { name: B.name, color: 'var(--s2)', width: 1.6, get: p => at(bk, p) },
+      ],
+      refs: [{ v: RK.actual.vol, dash: true, label: `Full period ${tableVol('actual')}%` }],
+      fullLegend: 'Full period (Risk table)',
+      fmtAxis: v => Math.round(v * 100) + '%',
+      fmtVal: volTxt,
+      warmLabel: `Warm-up (first ${win} weekdays)`,
+      emptyLabel: `Not enough history for a ${winLong(win)} window`,
+      tip: p => {
+        const a = at('act', p), b = at(bk, p);
+        return {
+          tag: `Rolling ${winShort(win)}`,
+          rows: [['Portfolio', 'var(--s1)', volTxt(a)], [B.name, 'var(--s2)', volTxt(b)], ['Picks at 1× (eff.)', 'var(--s3)', volTxt(at('pick', p))]],
+          foot: `<span>Gap vs. ${B.name}: <b>${gapTxt(gapOf(a, b))}</b></span><span>Gross lev: <b>${p.lev.toFixed(2)}×</b></span>`,
+        };
+      },
+    };
+  };
+  const cfgG = () => {
+    const B = curBench(), bk = B.retKey;
+    const fullGap = tableVol('actual') - tableVol(B.riskKey);
+    return {
+      bars: [
+        { name: `Stock choice (picks at 1× − ${B.name})`, color: 'var(--s3)', get: p => gapOf(at('pick', p), at(bk, p)) },
+        { name: 'Leverage (actual − picks at 1×)', color: 'var(--purple)', get: p => gapOf(at('act', p), at('pick', p)) },
+      ],
+      lines: [{ name: 'Total gap', color: 'var(--ink)', width: 1.7, get: p => gapOf(at('act', p), at(bk, p)) }],
+      refs: [{ v: 0 }, { v: fullGap / 100, dash: true, label: `Full period ${ptsInt(fullGap)}` }],
+      fullLegend: `Full period (Risk table: ${tableVol('actual')}% vs. ${tableVol(B.riskKey)}%)`,
+      fmtAxis: ptsAxis,
+      fmtVal: gapTxt,
+      warmLabel: `Warm-up (first ${win} weekdays)`,
+      emptyLabel: `Not enough history for a ${winLong(win)} window`,
+      tip: p => {
+        const a = at('act', p), pk = at('pick', p), b = at(bk, p);
+        return {
+          tag: `Rolling ${winShort(win)}`,
+          rows: [['Total gap', 'var(--ink)', gapTxt(gapOf(a, b))], ['Stock choice', 'var(--s3)', gapTxt(gapOf(pk, b))], ['Leverage', 'var(--purple)', gapTxt(gapOf(a, pk))]],
+          foot: `<span>Portfolio <b>${volTxt(a)}</b> vs. ${B.name} <b>${volTxt(b)}</b></span>`,
+        };
+      },
+    };
+  };
+
+  const chartV = volChart('cV', cfgV);
+  const chartG = volChart('cVG', cfgG);
+  const segW = document.getElementById('segVolWin');
+  segW.innerHTML = usable.map(w => `<button data-v="${w}"${w === win ? ' class="on"' : ''}>${winShort(w)}</button>`).join('');
+  if (usable.length < 2) segW.style.display = 'none';
+
+  function updateVol() {
+    const B = curBench(), cv = cfgV(), cg = cfgG();
+    renderLegend('lgV', [...cv.lines, { name: cv.fullLegend, color: 'var(--ink3)', dash: 1 }]);
+    renderLegend('lgVG', [...cg.bars, ...cg.lines, { name: cg.fullLegend, color: 'var(--ink3)', dash: 1 }]);
+    document.getElementById('volNote').innerHTML =
+      `Rolling ${winLong(win)} annualized volatility of daily time-weighted returns (weekday closes). Same method as the Risk table, so deposits and withdrawals never create spikes.`;
+    document.getElementById('volGapTitle').textContent = `Volatility Gap vs. ${B.name}`;
+    document.getElementById('volGapNote').innerHTML =
+      `Your rolling volatility minus ${B.name}'s, in percentage points (same ${winLong(win)} window). The bars split the gap exactly: <b>stock choice</b> (picks at 1× minus ${B.name}) + <b>leverage</b> (actual minus picks at 1×). Above 0 = more volatile than ${B.name}.`;
+    chartV.draw();
+    chartG.draw();
+  }
+  segW.querySelectorAll('button').forEach(b => b.onclick = () => {
+    win = +b.dataset.v;
+    segW.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    updateVol();
+  });
+  benchListeners.push(updateVol);
+  updateVol();
+})();
 
 // ---------- Section 06: Trading Habits
 const T = A.trades || [], W = T.filter(t => t.pnl > 0), Ls = T.filter(t => t.pnl <= 0);

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FlexQueryResponse queryName="PortfolioReviewDemo" type="AF">
+  <!-- Fictional demo account (Jan 2 - Dec 31, 2025). All market data is real: 10:30 ET fills and daily closes,
+       dividends, the NFLX 10-for-1 split (Nov 17, 2025) and Fed Funds-based IBKR margin rates.
+       Exception: NVDA 20JUN25 140 C premiums are Black-Scholes estimates (historical option quotes are not public). -->
   <FlexStatements count="1">
     <FlexStatement accountId="U0000DEMO" fromDate="20250102" toDate="20251231">
       <AccountInformation currency="USD" accountType="Margin" />
@@ -14,63 +17,115 @@
         <SecurityInfo symbol="INTC" description="Intel Corp" isin="US4581401001" listingExchange="NASDAQ" multiplier="1" />
       </SecuritiesInfo>
       <CashReport>
-        <CashReportCurrency currency="USD" startingCash="0.00" endingCash="-57462.35" />
+        <CashReportCurrency currency="USD" startingCash="0.00" endingCash="-73484.66" />
       </CashReport>
       <Trades>
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20250108;103000" quantity="120" tradePrice="119.67" closePrice="119.67" proceeds="-14360.4" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="MSFT" dateTime="20250114;103000" quantity="40" tradePrice="446.68" closePrice="446.68" proceeds="-17867.2" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="AMZN" dateTime="20250122;103000" quantity="80" tradePrice="198.65" closePrice="198.65" proceeds="-15892.0" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="JPM" dateTime="20250205;103000" quantity="60" tradePrice="208.08" closePrice="208.08" proceeds="-12484.8" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="INTC" dateTime="20250218;103000" quantity="-300" tradePrice="30.44" closePrice="30.44" proceeds="9132.0" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="ASML" dateTime="20250226;103000" quantity="15" tradePrice="879.07" closePrice="879.07" proceeds="-13186.05" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NFLX" dateTime="20250318;103000" quantity="25" tradePrice="744.48" closePrice="744.48" proceeds="-18612.0" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20250408;103000" quantity="60" tradePrice="121.12" closePrice="121.12" proceeds="-7267.2" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="XOM" dateTime="20250422;103000" quantity="100" tradePrice="109.68" closePrice="109.68" proceeds="-10968.0" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="INTC" dateTime="20250508;103000" quantity="300" tradePrice="31.63" closePrice="31.63" proceeds="-9489.0" ibCommission="-1.25" notes="C" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="XOM" dateTime="20250520;103000" quantity="-100" tradePrice="112.05" closePrice="112.05" proceeds="11205.0" ibCommission="-1.25" notes="C" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="ASML" dateTime="20250612;103000" quantity="-5" tradePrice="843.67" closePrice="843.67" proceeds="4218.35" ibCommission="-1.25" notes="C" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="AMZN" dateTime="20250625;103000" quantity="40" tradePrice="213.93" closePrice="213.93" proceeds="-8557.2" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20250716;103000" quantity="-40" tradePrice="148.89" closePrice="148.89" proceeds="5955.6" ibCommission="-1.25" notes="C" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="JPM" dateTime="20250806;103000" quantity="40" tradePrice="234.54" closePrice="234.54" proceeds="-9381.6" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="MSFT" dateTime="20250821;103000" quantity="-15" tradePrice="478.18" closePrice="478.18" proceeds="7172.7" ibCommission="-1.25" notes="C" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NFLX" dateTime="20250910;103000" quantity="15" tradePrice="839.24" closePrice="839.24" proceeds="-12588.6" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="ASML" dateTime="20250924;103000" quantity="10" tradePrice="1011.94" closePrice="1011.94" proceeds="-10119.4" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="AMZN" dateTime="20251015;103000" quantity="-30" tradePrice="231.36" closePrice="231.36" proceeds="6940.8" ibCommission="-1.25" notes="C" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20251105;103000" quantity="30" tradePrice="155.54" closePrice="155.54" proceeds="-4666.2" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="JPM" dateTime="20251119;103000" quantity="-25" tradePrice="254.68" closePrice="254.68" proceeds="6367.0" ibCommission="-1.25" notes="C" />
-        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="MSFT" dateTime="20251203;103000" quantity="15" tradePrice="512.32" closePrice="512.32" proceeds="-7684.8" ibCommission="-1.25" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="OPT" currency="USD" symbol="NVDA 20JUN25 140 C" underlyingSymbol="NVDA" expiry="20250620" strike="140.0" putCall="C" multiplier="100" dateTime="20250414;110000" quantity="2" tradePrice="7.5" closePrice="7.5" proceeds="-1500.0" ibCommission="-2.0" notes="O" />
-        <Trade levelOfDetail="ORDER" assetCategory="OPT" currency="USD" symbol="NVDA 20JUN25 140 C" underlyingSymbol="NVDA" expiry="20250620" strike="140.0" putCall="C" multiplier="100" dateTime="20250605;110000" quantity="-1" tradePrice="14.2" closePrice="14.2" proceeds="1420.0" ibCommission="-1.5" notes="C" />
-        <Trade levelOfDetail="ORDER" assetCategory="OPT" currency="USD" symbol="NVDA 20JUN25 140 C" underlyingSymbol="NVDA" expiry="20250620" strike="140.0" putCall="C" multiplier="100" dateTime="20250620;110000" quantity="-1" tradePrice="0.0" closePrice="0.0" proceeds="0.0" ibCommission="0.0" notes="C;Ep" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20250108;103000" quantity="120" tradePrice="140.58" closePrice="140.11" proceeds="-16869.60" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="MSFT" dateTime="20250114;103000" quantity="40" tradePrice="416.99" closePrice="415.67" proceeds="-16679.60" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="AMZN" dateTime="20250122;103000" quantity="80" tradePrice="235.18" closePrice="235.01" proceeds="-18814.40" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="JPM" dateTime="20250205;103000" quantity="60" tradePrice="270.35" closePrice="270.43" proceeds="-16221.00" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="INTC" dateTime="20250218;103000" quantity="-300" tradePrice="26.08" closePrice="27.39" proceeds="7824.00" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="ASML" dateTime="20250226;103000" quantity="15" tradePrice="742.55" closePrice="746.93" proceeds="-11138.25" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NFLX" dateTime="20250318;103000" quantity="25" tradePrice="924.51" closePrice="929.98" proceeds="-23112.75" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20250408;103000" quantity="60" tradePrice="104.72" closePrice="96.30" proceeds="-6283.20" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="XOM" dateTime="20250422;103000" quantity="100" tradePrice="107.32" closePrice="108.30" proceeds="-10732.00" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="INTC" dateTime="20250508;103000" quantity="300" tradePrice="20.83" closePrice="21.00" proceeds="-6249.00" ibCommission="-1.25" notes="C" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="XOM" dateTime="20250520;103000" quantity="-100" tradePrice="106.09" closePrice="104.95" proceeds="10609.00" ibCommission="-1.25" notes="C" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="ASML" dateTime="20250612;103000" quantity="-5" tradePrice="788.12" closePrice="786.21" proceeds="3940.60" ibCommission="-1.25" notes="C" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20250620;162000" quantity="100" tradePrice="140.00" closePrice="143.85" proceeds="-14000.00" ibCommission="0.00" notes="O;Ex" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="AMZN" dateTime="20250625;103000" quantity="40" tradePrice="213.87" closePrice="211.99" proceeds="-8554.80" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20250716;103000" quantity="-40" tradePrice="169.96" closePrice="171.37" proceeds="6798.40" ibCommission="-1.25" notes="C" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="JPM" dateTime="20250806;103000" quantity="40" tradePrice="291.55" closePrice="291.35" proceeds="-11662.00" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="MSFT" dateTime="20250821;103000" quantity="-15" tradePrice="507.52" closePrice="504.24" proceeds="7612.80" ibCommission="-1.25" notes="C" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NFLX" dateTime="20250910;103000" quantity="15" tradePrice="1259.65" closePrice="1247.71" proceeds="-18894.75" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="ASML" dateTime="20250924;103000" quantity="10" tradePrice="951.86" closePrice="946.94" proceeds="-9518.60" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="AMZN" dateTime="20251015;103000" quantity="-30" tradePrice="216.22" closePrice="215.57" proceeds="6486.60" ibCommission="-1.25" notes="C" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="NVDA" dateTime="20251105;103000" quantity="30" tradePrice="200.63" closePrice="195.21" proceeds="-6018.90" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="JPM" dateTime="20251119;103000" quantity="-25" tradePrice="303.06" closePrice="303.27" proceeds="7576.50" ibCommission="-1.25" notes="C" />
+        <Trade levelOfDetail="ORDER" assetCategory="STK" currency="USD" symbol="MSFT" dateTime="20251203;103000" quantity="15" tradePrice="478.32" closePrice="477.73" proceeds="-7174.80" ibCommission="-1.25" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="OPT" currency="USD" symbol="NVDA 20JUN25 140 C" underlyingSymbol="NVDA" expiry="20250620" strike="140.0" putCall="C" multiplier="100" dateTime="20250414;110000" quantity="2" tradePrice="7.80" closePrice="7.35" proceeds="-1560.00" ibCommission="-2.00" notes="O" />
+        <Trade levelOfDetail="ORDER" assetCategory="OPT" currency="USD" symbol="NVDA 20JUN25 140 C" underlyingSymbol="NVDA" expiry="20250620" strike="140.0" putCall="C" multiplier="100" dateTime="20250605;110000" quantity="-1" tradePrice="5.75" closePrice="4.30" proceeds="575.00" ibCommission="-1.50" notes="C" />
+        <Trade levelOfDetail="ORDER" assetCategory="OPT" currency="USD" symbol="NVDA 20JUN25 140 C" underlyingSymbol="NVDA" expiry="20250620" strike="140.0" putCall="C" multiplier="100" dateTime="20250620;162000" quantity="-1" tradePrice="0.00" closePrice="3.85" proceeds="0.00" ibCommission="0.00" notes="C;Ex" />
       </Trades>
       <CashTransactions>
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250103" type="Deposits/Withdrawals" symbol="" amount="50000.00" description="Initial Wire Deposit" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250314" type="Dividends" symbol="MSFT" amount="33.20" description="MSFT Cash Dividend" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250103" type="Deposits/Withdrawals" symbol="" amount="65000.00" description="Initial Wire Deposit" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250305" type="Broker Interest Paid" symbol="" amount="-17.50" description="USD Debit Interest for Feb-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250313" type="Dividends" symbol="MSFT" amount="33.20" description="MSFT(US5949181045) Cash Dividend USD 0.83 per Share" />
         <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250402" type="Deposits/Withdrawals" symbol="" amount="15000.00" description="Q2 Contribution" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250505" type="Broker Interest Paid" symbol="" amount="-42.50" description="USD Debit Interest for Apr-2025" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250604" type="Broker Interest Paid" symbol="" amount="-68.10" description="USD Debit Interest for May-2025" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250616" type="Dividends" symbol="JPM" amount="75.00" description="JPM Cash Dividend" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250703" type="Broker Interest Paid" symbol="" amount="-54.80" description="USD Debit Interest for Jun-2025" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250804" type="Broker Interest Paid" symbol="" amount="-48.20" description="USD Debit Interest for Jul-2025" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250903" type="Broker Interest Paid" symbol="" amount="-51.40" description="USD Debit Interest for Aug-2025" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250915" type="Dividends" symbol="MSFT" amount="28.00" description="MSFT Cash Dividend" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251003" type="Broker Interest Paid" symbol="" amount="-61.90" description="USD Debit Interest for Sep-2025" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251104" type="Broker Interest Paid" symbol="" amount="-58.30" description="USD Debit Interest for Oct-2025" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251203" type="Broker Interest Paid" symbol="" amount="-63.10" description="USD Debit Interest for Nov-2025" />
-        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251215" type="Dividends" symbol="JPM" amount="93.75" description="JPM Cash Dividend" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250402" type="Dividends" symbol="NVDA" amount="1.20" description="NVDA(US67066G1040) Cash Dividend USD 0.01 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250403" type="Broker Interest Paid" symbol="" amount="-117.80" description="USD Debit Interest for Mar-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250430" type="Dividends" symbol="JPM" amount="84.00" description="JPM(US46625H1005) Cash Dividend USD 1.4 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250505" type="Broker Interest Paid" symbol="" amount="-145.38" description="USD Debit Interest for Apr-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250506" type="Dividends" symbol="ASML" amount="31.36" description="ASML(USN070592100) Cash Dividend USD 2.090608 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250506" type="Withholding Tax" symbol="ASML" amount="-4.70" description="ASML(USN070592100) Cash Dividend USD 2.090608 per Share - NL Tax" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250604" type="Broker Interest Paid" symbol="" amount="-180.59" description="USD Debit Interest for May-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250610" type="Dividends" symbol="XOM" amount="99.00" description="XOM(US30231G1022) Cash Dividend USD 0.99 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250612" type="Dividends" symbol="MSFT" amount="33.20" description="MSFT(US5949181045) Cash Dividend USD 0.83 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250703" type="Dividends" symbol="NVDA" amount="1.80" description="NVDA(US67066G1040) Cash Dividend USD 0.01 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250703" type="Broker Interest Paid" symbol="" amount="-154.34" description="USD Debit Interest for Jun-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250731" type="Dividends" symbol="JPM" amount="84.00" description="JPM(US46625H1005) Cash Dividend USD 1.4 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250805" type="Broker Interest Paid" symbol="" amount="-222.50" description="USD Debit Interest for Jul-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250806" type="Dividends" symbol="ASML" amount="18.56" description="ASML(USN070592100) Cash Dividend USD 1.856 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250806" type="Withholding Tax" symbol="ASML" amount="-2.78" description="ASML(USN070592100) Cash Dividend USD 1.856 per Share - NL Tax" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250904" type="Broker Interest Paid" symbol="" amount="-240.33" description="USD Debit Interest for Aug-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20250911" type="Dividends" symbol="MSFT" amount="33.20" description="MSFT(US5949181045) Cash Dividend USD 0.83 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251002" type="Dividends" symbol="NVDA" amount="2.40" description="NVDA(US67066G1040) Cash Dividend USD 0.01 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251003" type="Broker Interest Paid" symbol="" amount="-284.01" description="USD Debit Interest for Sep-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251031" type="Dividends" symbol="JPM" amount="150.00" description="JPM(US46625H1005) Cash Dividend USD 1.5 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251105" type="Broker Interest Paid" symbol="" amount="-339.43" description="USD Debit Interest for Oct-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251106" type="Dividends" symbol="ASML" amount="37.28" description="ASML(USN070592100) Cash Dividend USD 1.864032 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251106" type="Withholding Tax" symbol="ASML" amount="-5.59" description="ASML(USN070592100) Cash Dividend USD 1.864032 per Share - NL Tax" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251203" type="Broker Interest Paid" symbol="" amount="-312.61" description="USD Debit Interest for Nov-2025" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251211" type="Dividends" symbol="MSFT" amount="22.75" description="MSFT(US5949181045) Cash Dividend USD 0.91 per Share" />
+        <CashTransaction levelOfDetail="DETAIL" currency="USD" settleDate="20251226" type="Dividends" symbol="NVDA" amount="2.70" description="NVDA(US67066G1040) Cash Dividend USD 0.01 per Share" />
       </CashTransactions>
+      <CorporateActions>
+        <CorporateAction assetCategory="STK" currency="USD" symbol="NFLX" isin="US64110L1061" reportDate="20251117" dateTime="20251114;202500" type="FS" ratio="10" quantity="360" description="NFLX(US64110L1061) SPLIT 10 FOR 1 (NFLX, NETFLIX INC, US64110L1061)" />
+      </CorporateActions>
+      <ChangeInDividendAccruals>
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="MSFT" exDate="20250220" payDate="20250313" quantity="40" grossRate="0.83" reportDate="20250220" grossAmount="33.20" tax="0.00" netAmount="33.20" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="NVDA" exDate="20250312" payDate="20250402" quantity="120" grossRate="0.01" reportDate="20250312" grossAmount="1.20" tax="0.00" netAmount="1.20" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="MSFT" exDate="20250220" payDate="20250313" quantity="40" grossRate="0.83" reportDate="20250313" grossAmount="-33.20" tax="-0.00" netAmount="-33.20" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="NVDA" exDate="20250312" payDate="20250402" quantity="120" grossRate="0.01" reportDate="20250402" grossAmount="-1.20" tax="-0.00" netAmount="-1.20" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="JPM" exDate="20250404" payDate="20250430" quantity="60" grossRate="1.4" reportDate="20250404" grossAmount="84.00" tax="0.00" netAmount="84.00" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="ASML" exDate="20250428" payDate="20250506" quantity="15" grossRate="2.090608" reportDate="20250428" grossAmount="31.36" tax="4.70" netAmount="26.66" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="JPM" exDate="20250404" payDate="20250430" quantity="60" grossRate="1.4" reportDate="20250430" grossAmount="-84.00" tax="-0.00" netAmount="-84.00" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="ASML" exDate="20250428" payDate="20250506" quantity="15" grossRate="2.090608" reportDate="20250506" grossAmount="-31.36" tax="-4.70" netAmount="-26.66" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="MSFT" exDate="20250515" payDate="20250612" quantity="40" grossRate="0.83" reportDate="20250515" grossAmount="33.20" tax="0.00" netAmount="33.20" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="XOM" exDate="20250515" payDate="20250610" quantity="100" grossRate="0.99" reportDate="20250515" grossAmount="99.00" tax="0.00" netAmount="99.00" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="XOM" exDate="20250515" payDate="20250610" quantity="100" grossRate="0.99" reportDate="20250610" grossAmount="-99.00" tax="-0.00" netAmount="-99.00" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="NVDA" exDate="20250611" payDate="20250703" quantity="180" grossRate="0.01" reportDate="20250611" grossAmount="1.80" tax="0.00" netAmount="1.80" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="MSFT" exDate="20250515" payDate="20250612" quantity="40" grossRate="0.83" reportDate="20250612" grossAmount="-33.20" tax="-0.00" netAmount="-33.20" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="NVDA" exDate="20250611" payDate="20250703" quantity="180" grossRate="0.01" reportDate="20250703" grossAmount="-1.80" tax="-0.00" netAmount="-1.80" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="JPM" exDate="20250703" payDate="20250731" quantity="60" grossRate="1.4" reportDate="20250703" grossAmount="84.00" tax="0.00" netAmount="84.00" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="ASML" exDate="20250729" payDate="20250806" quantity="10" grossRate="1.856" reportDate="20250729" grossAmount="18.56" tax="2.78" netAmount="15.78" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="JPM" exDate="20250703" payDate="20250731" quantity="60" grossRate="1.4" reportDate="20250731" grossAmount="-84.00" tax="-0.00" netAmount="-84.00" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="ASML" exDate="20250729" payDate="20250806" quantity="10" grossRate="1.856" reportDate="20250806" grossAmount="-18.56" tax="-2.78" netAmount="-15.78" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="MSFT" exDate="20250821" payDate="20250911" quantity="40" grossRate="0.83" reportDate="20250821" grossAmount="33.20" tax="0.00" netAmount="33.20" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="MSFT" exDate="20250821" payDate="20250911" quantity="40" grossRate="0.83" reportDate="20250911" grossAmount="-33.20" tax="-0.00" netAmount="-33.20" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="NVDA" exDate="20250911" payDate="20251002" quantity="240" grossRate="0.01" reportDate="20250911" grossAmount="2.40" tax="0.00" netAmount="2.40" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="NVDA" exDate="20250911" payDate="20251002" quantity="240" grossRate="0.01" reportDate="20251002" grossAmount="-2.40" tax="-0.00" netAmount="-2.40" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="JPM" exDate="20251006" payDate="20251031" quantity="100" grossRate="1.5" reportDate="20251006" grossAmount="150.00" tax="0.00" netAmount="150.00" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="ASML" exDate="20251029" payDate="20251106" quantity="20" grossRate="1.864032" reportDate="20251029" grossAmount="37.28" tax="5.59" netAmount="31.69" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="JPM" exDate="20251006" payDate="20251031" quantity="100" grossRate="1.5" reportDate="20251031" grossAmount="-150.00" tax="-0.00" netAmount="-150.00" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="ASML" exDate="20251029" payDate="20251106" quantity="20" grossRate="1.864032" reportDate="20251106" grossAmount="-37.28" tax="-5.59" netAmount="-31.69" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="MSFT" exDate="20251120" payDate="20251211" quantity="25" grossRate="0.91" reportDate="20251120" grossAmount="22.75" tax="0.00" netAmount="22.75" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="NVDA" exDate="20251204" payDate="20251226" quantity="270" grossRate="0.01" reportDate="20251204" grossAmount="2.70" tax="0.00" netAmount="2.70" code="Po" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="MSFT" exDate="20251120" payDate="20251211" quantity="25" grossRate="0.91" reportDate="20251211" grossAmount="-22.75" tax="-0.00" netAmount="-22.75" code="Re" />
+        <ChangeInDividendAccrual assetCategory="STK" currency="USD" symbol="NVDA" exDate="20251204" payDate="20251226" quantity="270" grossRate="0.01" reportDate="20251226" grossAmount="-2.70" tax="-0.00" netAmount="-2.70" code="Re" />
+      </ChangeInDividendAccruals>
       <OpenPositions>
-        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="AMZN" reportDate="20251231" position="90" markPrice="242.34" />
-        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="ASML" reportDate="20251231" position="20" markPrice="988.85" />
-        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="JPM" reportDate="20251231" position="75" markPrice="253.74" />
-        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="MSFT" reportDate="20251231" position="40" markPrice="502.03" />
-        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="NFLX" reportDate="20251231" position="40" markPrice="891.14" />
-        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="NVDA" reportDate="20251231" position="170" markPrice="173.15" />
+        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="AMZN" reportDate="20251231" position="90" markPrice="230.82" />
+        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="ASML" reportDate="20251231" position="20" markPrice="1069.86" />
+        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="JPM" reportDate="20251231" position="75" markPrice="322.22" />
+        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="MSFT" reportDate="20251231" position="40" markPrice="483.62" />
+        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="NFLX" reportDate="20251231" position="400" markPrice="93.76" />
+        <OpenPosition levelOfDetail="SUMMARY" assetCategory="STK" currency="USD" symbol="NVDA" reportDate="20251231" position="270" markPrice="186.50" />
       </OpenPositions>
       <InterestAccruals>
-        <InterestAccrualsCurrency currency="USD" endingAccrualBalance="-52.00" />
+        <InterestAccrualsCurrency currency="USD" endingAccrualBalance="-327.08" />
       </InterestAccruals>
-      <ChangeInNAV endingValue="88266.05" />
+      <ChangeInNAV endingValue="99729.56" />
     </FlexStatement>
   </FlexStatements>
 </FlexQueryResponse>

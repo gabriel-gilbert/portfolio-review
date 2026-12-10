@@ -21,11 +21,16 @@ Works standalone as a zero-dependency Python CLI (`>= 3.10`, pure standard libra
 
 ---
 
-## Live Demo (100% Synthetic Account)
+## Live Demo (Fictional Account, Real 2025 Market Data)
 
 Open `examples/docs/index.html` (or deploy `examples/docs/` via GitHub Pages) to explore both interactive reports built from `examples/demo_ibkr_flex.xml`.
 
-Try rebuilding the synthetic demo locally in 5 seconds (completely offline, no network required):
+- **Period:** Jan 3 – Dec 31, 2025, a completed past year (reports generated in Dec 2026).
+- **Account:** fictional USD margin account (made-up trades and deposits).
+- **Market data:** real. 10:30 a.m. ET fill prices and daily closes, dividends, Netflix's 10-for-1 split (Nov 17, 2025) and Fed Funds-based margin interest. `examples/demo_prices.csv` uses split-adjusted closes (Yahoo Finance convention).
+- **Estimated:** only the NVDA option premiums (Black-Scholes), because historical option quotes aren't publicly available.
+
+Try rebuilding the demo locally in 5 seconds (completely offline, no network required):
 
 ```bash
 # macOS / Linux (on Windows use `py -3` or `python` and set PYTHONPATH=src)

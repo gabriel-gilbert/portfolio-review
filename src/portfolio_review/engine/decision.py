@@ -125,6 +125,32 @@ def compute_decision_analysis(ctx, state, phases_override=None):
     all_syms = sorted(set(sym_currency.keys()))
     px_arr = {s: [pricer.px(s, d) for d in days] for s in all_syms}
 
+    # Stock-split share basis: a position frozen on day i and valued on a later day j must count the shares a
+    # holder receives from splits in (i, j]. split_g[s][i] = product of split ratios effective after days[i]
+    # (through end_date); px_adj is on the final share basis, so q_i * split_g[s][i] * px_adj[s][j] is correct.
+    split_g = {}
+    end_iso = end_date.isoformat()
+    for s, sps in (getattr(pricer, "split_events", None) or {}).items():
+        if s not in px_arr:
+            continue
+        g_s = []
+        for d in days:
+            d_iso = d.isoformat()
+            f = 1.0
+            for sd, ratio in sps:
+                if d_iso < sd <= end_iso:
+                    f *= float(ratio)
+            g_s.append(f)
+        if any(abs(f - 1.0) > 1e-12 for f in g_s):
+            split_g[s] = g_s
+    px_adj = {s: ([v / split_g[s][i] for i, v in enumerate(arr)] if s in split_g else arr) for s, arr in px_arr.items()}
+
+    def g_at(s, i):
+        return split_g[s][i] if s in split_g else 1.0
+
+    def to_end_basis(pos_m, i):
+        return {s: q * g_at(s, i) for s, q in pos_m.items() if abs(q) > 1e-9}
+
     # Index events chronologically
     ev_by_day = defaultdict(list)
     for idx, ev in enumerate(ledger.get("events") or []):
@@ -178,6 +204,12 @@ def compute_decision_analysis(ctx, state, phases_override=None):
             codes = set(e.get("codes") or [])
             is_exp = "Ep" in codes
             is_ex_as = ("Ex" in codes) or ("A" in codes)
+            # Physically-settled exercise/assignment: intrinsic value moves into the same-day underlying stock leg.
+            # (Cash-settled exercises carry intrinsic in their own proceeds, so no transfer applies.)
+            has_ex_stock_leg = is_ex_as and sym in opt_specs and any(
+                e2["kind"] == "trade" and not is_opt_ev(e2) and e2["symbol"] == opt_specs[sym]["underlying"]
+                for _, e2 in ev_by_day.get(d, [])
+            )
             lot_list = open_lots_by_sym[sym]
             q_rem = qty
             opened_ids = []
@@ -193,7 +225,7 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                     exit_proc = frac * proceeds
                     exit_comm = frac * comm
                     intr_transfer_cur = 0.0
-                    if is_ex_as and sym in opt_specs:
+                    if is_ex_as and sym in opt_specs and has_ex_stock_leg:
                         o = opt_specs[sym]
                         sp = pricer.stock_px(o["underlying"], d)
                         intr_val = max(0.0, (sp - o["strike"]) if o["right"] == "C" else (o["strike"] - sp))
@@ -260,7 +292,9 @@ def compute_decision_analysis(ctx, state, phases_override=None):
             lot = opt_lots[lid]
             for x in lot["exits"]:
                 if (x["date"] >= min_date) if inclusive else (x["date"] > min_date):
-                    out.append((day_idx[x["date"]], lot["sym"], x["qty"], x["cash"], x["cur"]))
+                    # Exercise/assignment exits are valued at intrinsic (handed to the underlying stock leg)
+                    x_cash = x["cash"] + (x["intr_transfer_cur"] if x["is_ex_as"] else 0.0)
+                    out.append((day_idx[x["date"]], lot["sym"], x["qty"], x_cash, x["cur"]))
         return out
 
     # Daily portfolio state replay (matching replay.py to < 1e-6!)
@@ -523,7 +557,8 @@ def compute_decision_analysis(ctx, state, phases_override=None):
             for mc in role["matched_closes"]:
                 cur = mc["cur"]
                 k_opt = "opt_expire" if mc["is_exp"] else "opt_close"
-                real_b = mc["open_cash_share"] * fx_arr[cur][day_idx[mc["open_date"]]] + mc["exit_cash"] * fx_arr[cur][di]
+                exit_cash_eff = mc["exit_cash"] + (mc["intr_transfer_cur"] if mc["is_ex_as"] else 0.0)
+                real_b = mc["open_cash_share"] * fx_arr[cur][day_idx[mc["open_date"]]] + exit_cash_eff * fx_arr[cur][di]
                 if mc["is_exp"]:
                     vs_exp = 0.0
                 else:
@@ -531,7 +566,7 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                     exp_d = dt.date.fromisoformat(opt_specs[sym]["expiry"]) if sym in opt_specs else end_date
                     d_settle = min(exp_d, end_date)
                     end_v_cur = q_open_signed * pricer.px(sym, d_settle)
-                    vs_exp = (mc["exit_cash"] - end_v_cur) * fx_arr[cur][di]
+                    vs_exp = (exit_cash_eff - end_v_cur) * fx_arr[cur][di]
                 gk_o = (d.isoformat(), _short_opt_label(sym, opt_specs, registry), k_opt)
                 opt_exits_grouped[gk_o]["realized_base"] += real_b
                 opt_exits_grouped[gk_o]["vs_expiry_base"] += vs_exp
@@ -601,13 +636,14 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                 bench_units[d], cum_dep[d] = bu, cd_sum
 
         def park_positive_free_cash(p_sim, c_sim, u_b, t_idx, cost_by_cur=None):
+            # p_sim quantities are on the final share basis (see to_end_basis)
             if b_key == "cash":
                 return u_b
             smv = {}
             for s, q in p_sim.items():
                 if q < -1e-9:
                     cs = sym_currency[s]
-                    smv[cs] = smv.get(cs, 0.0) + (-q) * px_arr[s][t_idx]
+                    smv[cs] = smv.get(cs, 0.0) + (-q) * px_adj[s][t_idx]
             pos_fc = {}
             pos_b = 0.0
             neg_b = 0.0
@@ -636,7 +672,7 @@ def compute_decision_analysis(ctx, state, phases_override=None):
             return u_b
 
         def path_carry_and_value(pos_m, cash_m, sched_exits, idx_d, idx_t, accr_div_m=None, accr_int_m=None):
-            p_sim = {s: q for s, q in pos_m.items() if abs(q) > 1e-9}
+            p_sim = to_end_basis(pos_m, idx_d)
             c_sim = {c: a for c, a in cash_m.items() if abs(a) > 1e-12}
             future_by_day = defaultdict(list)
             for ti, sym, qd, cd, cur in sched_exits:
@@ -668,7 +704,7 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                         for s in short_syms:
                             q = p_sim[s]
                             cs = sym_currency[s]
-                            smv[cs] = smv.get(cs, 0.0) + (-q) * px_arr[s][prev_i]
+                            smv[cs] = smv.get(cs, 0.0) + (-q) * px_adj[s][prev_i]
                         for c in set(c_sim.keys()) | set(smv.keys()):
                             fc = c_sim.get(c, 0.0) - smv.get(c, 0.0)
                             if fc < -1e-9:
@@ -689,7 +725,7 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                     u_b = park_positive_free_cash(p_sim, c_sim, u_b, ti)
                     u_b_cost += (u_b - u_prev) * b_arr[ti]
 
-            v_pos = sum(q * px_arr[s][idx_t] * fx_arr[sym_currency[s]][idx_t] for s, q in p_sim.items())
+            v_pos = sum(q * px_adj[s][idx_t] * fx_arr[sym_currency[s]][idx_t] for s, q in p_sim.items())
             v_raw_cash = sum(a * fx_arr[c][idx_t] for c, a in c_raw.items())
             v_fin_cash = sum(a * fx_arr[c][idx_t] for c, a in c_sim.items())
             v_bench = u_b * b_arr[idx_t]
@@ -714,7 +750,7 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                 if mkey in carry_memo:
                     return carry_memo[mkey]
 
-            p_sim = {s: q for s, q in pos_m.items() if abs(q) > 1e-9}
+            p_sim = to_end_basis(pos_m, idx_d)
             c_sim = {c: a for c, a in cash_m.items() if abs(a) > 1e-12}
             future_by_day = None
             if sched_exits:
@@ -759,7 +795,7 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                             for s in short_syms:
                                 q = p_sim[s]
                                 cs = sym_currency[s]
-                                smv[cs] = smv.get(cs, 0.0) + (-q) * px_arr[s][prev_i]
+                                smv[cs] = smv.get(cs, 0.0) + (-q) * px_adj[s][prev_i]
                             for c in set(c_sim.keys()) | set(smv.keys()):
                                 fc = c_sim.get(c, 0.0) - smv.get(c, 0.0)
                                 if fc < -1e-9:
@@ -823,9 +859,8 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                     if role:
                         for mc in role["matched_closes"]:
                             if mc["is_ex_as"] and abs(mc["intr_transfer_cur"]) > 1e-9 and mc["sym"] in opt_specs:
-                                ex_as_stock_transfer[opt_specs[mc["sym"]]["underlying"]] += (
-                                    mc["intr_transfer_cur"] * fx_arr[mc["cur"]][idx_d]
-                                )
+                                # Local-currency intrinsic: the stock leg is booked at strike + intrinsic (= market)
+                                ex_as_stock_transfer[opt_specs[mc["sym"]]["underlying"]] += mc["intr_transfer_cur"]
 
             # 1. Stock legs
             stk_by_sym = defaultdict(list)
@@ -846,47 +881,51 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                 p_buy = sum(float(e["proceeds"]) for e in elist if float(e["qty"]) > 0)
                 q_sell = sum(-float(e["qty"]) for e in elist if float(e["qty"]) < 0)
                 p_sell = sum(float(e["proceeds"]) for e in elist if float(e["qty"]) < 0)
+                # Exercise/assignment: the stock leg is booked at strike + intrinsic (market value), matching the
+                # option exit valued at intrinsic in the freeze counterfactual (sched_exits_for_lots).
+                xfer = ex_as_stock_transfer.get(sym, 0.0)
+                q_net = q_buy - q_sell
                 q_rt = min(q_buy, q_sell)
                 if q_rt > 1e-9:
                     cash_rt = q_rt * (p_buy / q_buy + p_sell / q_sell)
+                    p_net = (p_buy + p_sell) - cash_rt
+                    if abs(q_net) <= 1e-9:
+                        cash_rt -= xfer
                     legs.append({
                         "bucket": "intraday", "sym": sym, "pos_d": {}, "cash_d": {cur: cash_rt},
                         "sched_add": [], "dv_ex": cash_rt * fx_t, "fx_shift": cash_rt * (fx_t - fx_d), "lot_id": None,
                     })
-                    p_net = (p_buy + p_sell) - cash_rt
                 else:
                     p_net = p_buy + p_sell
-                q_net = q_buy - q_sell
                 if abs(q_net) > 1e-9:
                     q0 = before_pos.get(sym, 0.0)
-                    px_t_b = px_arr[sym][idx_t] * fx_t
-                    ex_adj = -ex_as_stock_transfer.get(sym, 0.0)
+                    px_t_b = px_adj[sym][idx_t] * g_at(sym, idx_d) * fx_t  # day-d shares valued at idx_t
 
-                    def add_l(bkt, dq, dp, adj=0.0):
+                    def add_l(bkt, dq, dp):
                         legs.append({
                             "bucket": bkt, "sym": sym, "pos_d": {sym: dq}, "cash_d": {cur: dp},
-                            "sched_add": [], "dv_ex": dq * px_t_b + dp * fx_t + adj,
+                            "sched_add": [], "dv_ex": dq * px_t_b + dp * fx_t,
                             "fx_shift": dp * (fx_t - fx_d), "lot_id": None,
                         })
 
                     if q_net > 0:
                         if q0 >= -1e-9:
-                            add_l("buy", q_net, p_net, ex_adj)
+                            add_l("buy", q_net, p_net - xfer)
                         elif q0 + q_net <= 1e-9:
-                            add_l("short", q_net, p_net, ex_adj)
+                            add_l("short", q_net, p_net - xfer)
                         else:
                             u_p = p_net / q_net
-                            add_l("short", -q0, u_p * (-q0), 0.0)
-                            add_l("buy", q0 + q_net, u_p * (q0 + q_net), ex_adj)
+                            add_l("short", -q0, u_p * (-q0))
+                            add_l("buy", q0 + q_net, u_p * (q0 + q_net) - xfer)
                     else:
                         if q0 <= 1e-9:
-                            add_l("short", q_net, p_net, ex_adj)
+                            add_l("short", q_net, p_net - xfer)
                         elif q0 + q_net >= -1e-9:
-                            add_l("sale", q_net, p_net, ex_adj)
+                            add_l("sale", q_net, p_net - xfer)
                         else:
                             u_p = p_net / q_net
-                            add_l("sale", -q0, u_p * (-q0), 0.0)
-                            add_l("short", q0 + q_net, u_p * (q0 + q_net), ex_adj)
+                            add_l("sale", -q0, u_p * (-q0))
+                            add_l("short", q0 + q_net, u_p * (q0 + q_net) - xfer)
 
             for idx_e, e in ds["tx_tax_ev"]:
                 fee_cash_by_cur[e["currency"]] += float(e["amount"])
@@ -912,31 +951,29 @@ def compute_decision_analysis(ctx, state, phases_override=None):
                     exit_comm_sum = 0.0
                     fx_shift_opt = lot["open_proc"] * (fx_t - fx_d)
                     fx_shift_fee = lot["open_comm"] * (fx_t - fx_d)
-                    intr_adj = 0.0
                     for x in lot["exits"]:
                         ti_x = day_idx[x["date"]]
                         if ti_x > idx_t:
                             continue
+                        # Exercise/assignment exits are worth their intrinsic (handed to the underlying stock leg)
+                        x_proc = x["proc"] + (x["intr_transfer_cur"] if x["is_ex_as"] else 0.0)
                         q_end += x["qty"]
-                        exit_proc_sum += x["proc"]
+                        exit_proc_sum += x_proc
                         exit_comm_sum += x["comm"]
                         fx_x = fx_arr[cur][ti_x]
-                        fx_shift_opt += x["proc"] * (fx_t - fx_x)
+                        fx_shift_opt += x_proc * (fx_t - fx_x)
                         fx_shift_fee += x["comm"] * (fx_t - fx_x)
-                        if x["is_ex_as"]:
-                            intr_adj += x["intr_transfer_cur"] * fx_x
                         if ti_x == idx_d:
-                            proc_d += x["proc"]
+                            proc_d += x_proc
                             comm_d += x["comm"]
                         else:
-                            fut_proc.append((ti_x, sym, x["qty"], x["proc"], cur))
+                            fut_proc.append((ti_x, sym, x["qty"], x_proc, cur))
                             if abs(x["comm"]) > 1e-12:
                                 fut_comm.append((ti_x, sym, 0.0, x["comm"], cur))
                     q_d = lot["qty_orig"] + sum(x["qty"] for x in lot["exits"] if day_idx[x["date"]] == idx_d)
                     dv_opt = (
                         (lot["open_proc"] + exit_proc_sum) * fx_t
                         + (q_end * px_arr[sym][idx_t] * fx_t if abs(q_end) > 1e-9 else 0.0)
-                        + intr_adj
                     )
                     legs.append({
                         "bucket": "opt", "sym": sym,

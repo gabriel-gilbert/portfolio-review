@@ -192,6 +192,30 @@ def run_guardrails(state, decision_payload, deep_dive_payload, internals, render
             failures.append(f"Weekend MDD date on {rk_name}: {rk['mdd_d']}")
     report.append("Carino Return Bridge additivity & weekday risk invariants")
 
+    # Check 6b: Rolling volatility (Section 05) ties out to the Risk table
+    vr = deep_dive_payload.get("vol_roll")
+    if vr:
+        ser_all = deep_dive_payload["series"]
+        ser_wk = [p for p in ser_all if dt.date.fromisoformat(p["d"]).weekday() < 5]
+        if len(ser_wk) < 2:
+            ser_wk = ser_all
+        if vr["d"] != [p["d"] for p in ser_wk]:
+            failures.append("Rolling volatility dates are not aligned with the weekday return series")
+        for k, rk_name in (("act", "actual"), ("pick", "pick"), ("nq", "nq"), ("spx", "spx")):
+            if vr["full"][k] != deep_dive_payload["risk"][rk_name]["vol"]:
+                failures.append(
+                    f"Rolling volatility full-period [{k}]={vr['full'][k]} != Risk table Ann. Vol {deep_dive_payload['risk'][rk_name]['vol']}"
+                )
+            for w in vr["windows"]:
+                col = vr[f"w{w}"][k]
+                if len(col) != len(vr["d"]):
+                    failures.append(f"Rolling volatility [{k}, {w}d] length {len(col)} != {len(vr['d'])} dates")
+                if any(v is not None for v in col[:w]):
+                    failures.append(f"Rolling volatility [{k}, {w}d] has values inside the warm-up window")
+                if any(v is not None and v < 0 for v in col):
+                    failures.append(f"Rolling volatility [{k}, {w}d] has a negative value")
+        report.append("Rolling volatility: full period = Risk table Ann. Vol, aligned dates & warm-up")
+
     # Check 7: Option audit uniqueness & formatting/placeholder lint
     opt_rows = decision_payload["opt_timing"]["rows"]
     opt_keys = [(r["d"], r["label"], r["kind"]) for r in opt_rows]

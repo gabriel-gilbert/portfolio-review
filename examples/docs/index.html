@@ -16,12 +16,14 @@
   .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#2563eb;background:rgba(37,99,235,.08);padding:3px 9px;border-radius:999px;margin-bottom:10px}
   h2{font-size:18px;margin:0 0 6px}
   .note{font-size:13px;color:#5b6270;margin-top:24px}
+  .period{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(37,99,235,.08);color:#14171c;font-size:14px}
 </style>
 </head>
 <body>
 <main>
   <h1>Portfolio Review — Live Demo</h1>
-  <p>100% synthetic 1-year USD margin account generated locally from <code>examples/demo_ibkr_flex.xml</code>. Zero server uploads; every number reconciles with zero rounding drift.</p>
+  <p class="period"><b>Demo period: Jan 3 – Dec 31, 2025</b> · a completed past year (reports generated in Dec 2026)</p>
+  <p>Fictional USD margin account generated locally from <code>examples/demo_ibkr_flex.xml</code>. The account and its trades are made up, but the market data is real: 10:30 a.m. ET fill prices and daily closes, dividends, Netflix's 10-for-1 split (Nov 17, 2025) and Fed Funds-based margin interest. Only the NVDA option premiums are estimates (Black-Scholes), because historical option quotes aren't publicly available. Zero server uploads; every number reconciles with zero rounding drift.</p>
   <div class="grid">
     <a class="card" href="1_decision_analysis.html">
       <div class="tag">Page 1</div>
