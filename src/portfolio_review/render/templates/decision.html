@@ -44,7 +44,7 @@
     --surface2:#1d212d;
     --ink:#f1f3f8;
     --ink2:#9aa3b2;
-    --ink3:#687285;
+    --ink3:#7c8699;
     --line:rgba(255,255,255,.085);
     --line-strong:rgba(255,255,255,.16);
     --grid:rgba(255,255,255,.055);
@@ -76,7 +76,7 @@
   --surface2:#1d212d;
   --ink:#f1f3f8;
   --ink2:#9aa3b2;
-  --ink3:#687285;
+  --ink3:#7c8699;
   --line:rgba(255,255,255,.085);
   --line-strong:rgba(255,255,255,.16);
   --grid:rgba(255,255,255,.055);
@@ -178,10 +178,12 @@ details.lead-box[open] summary{color:var(--ink);border-color:var(--line-strong)}
   transition:box-shadow .2s ease;
 }
 .ctrl-bar.scrolled{box-shadow:0 6px 20px rgba(15,23,42,.06)}
+/* Phones: buttons wrap, so the bar stops sticking instead of covering the screen */
+@media(max-width:640px){.ctrl-bar{position:static}}
 .ctrl-grp{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .ctrl-lab{font-size:10.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
 .seg{
-  display:inline-flex;gap:2px;
+  display:inline-flex;flex-wrap:wrap;max-width:100%;gap:2px;
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:10px;
@@ -291,13 +293,18 @@ p.sec-sub code, ul.meth code, .card .note code{
 .card h3{font-size:14.8px;font-weight:720;margin:0 0 3px;letter-spacing:-.01em}
 .card .note{color:var(--ink2);font-size:12px;margin:0 0 12px;line-height:1.45}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid2 > .card{display:flex;flex-direction:column}
+.grid2 > .card{display:flex;flex-direction:column;min-width:0}
 .grid2 > .card .callout{margin-top:auto}
 .grid2 > .card table + .callout, .grid2 > .card .scroll + .callout{margin-top:14px}
 .grid2 > .card .flex-spacer{flex:1;min-height:12px}
-@media(max-width:880px){.grid2{grid-template-columns:1fr}}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
-@media(max-width:780px){.grid3{grid-template-columns:1fr}}
+@media(max-width:1120px){.grid2{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+#phaseCards{grid-template-columns:repeat(var(--ph-cols,3),minmax(0,1fr))}
+@media(max-width:780px){.grid3,#phaseCards{grid-template-columns:1fr}}
+/* Tables never spill out of their card: too wide -> scroll inside it */
+.tbl-x{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.tbl-x::-webkit-scrollbar{height:7px}
+.tbl-x::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:999px}
 
 /* Charts & Frosted Tooltips */
 svg{display:block;overflow:visible}
@@ -618,7 +625,7 @@ details.meth-box[open] ul.meth{margin-top:12px}
     <div class="card">
       <h3>Decision Quality by Pre-Trade Gross Leverage</h3>
       <p class="note">Bucketed by <b>pre-trade</b> gross leverage before each day's orders execute (no post-trade bucketing bias).</p>
-      <table id="levTbl"><thead><tr><th class="l">Pre-Trade Regime</th><th>Moves</th><th>Pre-Lev</th><th>Hit Rate</th><th>Efficiency</th><th>Net Impact</th></tr></thead><tbody></tbody></table>
+      <div class="tbl-x"><table id="levTbl"><thead><tr><th class="l">Pre-Trade Regime</th><th>Moves</th><th>Pre-Lev</th><th>Hit Rate</th><th>Efficiency</th><th>Net Impact</th></tr></thead><tbody></tbody></table></div>
       <div class="flex-spacer"></div>
       <div class="callout" id="levCallout"></div>
     </div>
@@ -1227,7 +1234,7 @@ function showDay(idx) {
 function renderPhasesAndTrends() {
   const B = curCF(), SUM = B.summary;
   const phases = SUM.phases || [];
-  document.getElementById('phaseCards').style.gridTemplateColumns = `repeat(${Math.min(3, Math.max(1, phases.length))}, 1fr)`;
+  document.getElementById('phaseCards').style.setProperty('--ph-cols', Math.min(3, Math.max(1, phases.length)));
   document.getElementById('phaseCards').innerHTML = phases.map(p => {
     const v = unit === 'base' ? fmtMoney(p.score_base) : fmtPtsShort(p.score);
     const vn = unit === 'base' ? p.score_base : p.score;

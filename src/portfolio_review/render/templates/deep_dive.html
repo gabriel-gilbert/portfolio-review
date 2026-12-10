@@ -50,7 +50,7 @@
     --surface2:#1d212d;
     --ink:#f1f3f8;
     --ink2:#9aa3b2;
-    --ink3:#687285;
+    --ink3:#7c8699;
     --line:rgba(255,255,255,.085);
     --line-strong:rgba(255,255,255,.16);
     --grid:rgba(255,255,255,.055);
@@ -88,7 +88,7 @@
   --surface2:#1d212d;
   --ink:#f1f3f8;
   --ink2:#9aa3b2;
-  --ink3:#687285;
+  --ink3:#7c8699;
   --line:rgba(255,255,255,.085);
   --line-strong:rgba(255,255,255,.16);
   --grid:rgba(255,255,255,.055);
@@ -195,11 +195,13 @@ details.lead-box[open] summary{color:var(--ink);border-color:var(--line-strong)}
   transition:box-shadow .2s ease;
 }
 .ctrl-bar.scrolled{box-shadow:0 6px 20px rgba(15,23,42,.06)}
+/* Phones: buttons wrap, so the bar stops sticking instead of covering the screen */
+@media(max-width:640px){.ctrl-bar{position:static}}
 .ctrl-bar .seg button{padding:5px 9.5px;font-size:11.8px}
 .ctrl-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ctrl-lab{font-size:10.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
 .seg{
-  display:inline-flex;gap:2px;
+  display:inline-flex;flex-wrap:wrap;max-width:100%;gap:2px;
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:10px;
@@ -322,13 +324,17 @@ p.sec-sub code, ul.meth code, .card .note code, .callout code{
 .grid2 > .card .callout{margin-top:auto}
 .grid2 > .card table + .callout, .grid2 > .card .scroll + .callout{margin-top:14px}
 .grid2 > .card .flex-spacer{flex:1;min-height:12px}
-@media(max-width:920px){.grid2,.grid2.pnl-grid{grid-template-columns:1fr}}
+@media(max-width:1120px){.grid2,.grid2.pnl-grid{grid-template-columns:1fr}}
+/* Tables never spill out of their card: too wide -> scroll inside it */
+.tbl-x{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.tbl-x::-webkit-scrollbar{height:7px}
+.tbl-x::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:999px}
 .stk-name{display:inline-block;max-width:96px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;white-space:nowrap}
 #tS th,#tS td{padding:7px 5px}
 #tS .div-track{width:40px}
 #tS .alpha-cell{gap:6px}
 #tA td{vertical-align:top;padding:8px 7px}
-#tA .sub-val{display:block;font-size:11px;color:var(--ink2);font-weight:400;margin-top:1px}
+#tA .sub-val,#tH .sub-val{display:block;font-size:11px;color:var(--ink2);font-weight:400;margin-top:1px}
 
 /* Callout */
 .callout{
@@ -615,7 +621,7 @@ details.meth-box[open] ul.meth{margin-top:12px}
     <div class="card">
       <h3>Risk &amp; Drawdown Profile</h3>
       <p class="note" id="riskNote"></p>
-      <table id="tRisk"><thead><tr><th class="l">Series</th><th>Return</th><th>Max DD</th><th>Ann. Vol</th><th>Sharpe</th><th>Sortino</th></tr></thead><tbody></tbody></table>
+      <div class="tbl-x"><table id="tRisk"><thead><tr><th class="l">Series</th><th>Return</th><th>Max DD</th><th>Ann. Vol</th><th>Sharpe</th><th>Sortino</th></tr></thead><tbody></tbody></table></div>
       <div class="flex-spacer"></div>
       <div class="callout" id="k2"></div>
     </div>
@@ -772,16 +778,16 @@ details.meth-box[open] ul.meth{margin-top:12px}
     <div class="card">
       <h3>By Holding Period</h3>
       <p class="note">How long closed positions were held (all closed stock &amp; option trades).</p>
-      <table id="tH"><thead><tr><th class="l">Held</th><th>Trades</th><th>Win Rate</th><th id="thHeldPnl">Total P&amp;L</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+      <div class="tbl-x"><table id="tH"><thead><tr><th class="l">Held</th><th>Trades</th><th>Win Rate</th><th id="thHeldPnl">Total P&amp;L</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
       <div class="flex-spacer"></div>
       <div class="callout" id="kH"></div>
     </div>
     <div class="card">
       <h3>What Happened After You Sold</h3>
       <p class="note" id="tASub"></p>
-      <table id="tA"><thead><tr><th class="l"></th><th>Sales</th><th>Kept Rising</th><th>Kept Falling</th><th id="thAfterHeld">If Held to __END__</th></tr></thead><tbody></tbody></table>
+      <div class="tbl-x"><table id="tA"><thead><tr><th class="l"></th><th>Sales</th><th>Kept Rising</th><th>Kept Falling</th><th id="thAfterHeld">If Held to __END__</th></tr></thead><tbody></tbody></table></div>
       <h3 class="sub-h3">Trading &amp; Financing Costs</h3>
-      <table id="tC"><tbody></tbody></table>
+      <div class="tbl-x"><table id="tC"><tbody></tbody></table></div>
     </div>
   </div>
   <div class="callout standalone" id="k5"></div>
@@ -2100,21 +2106,21 @@ renderTiles('t5', [
 ]);
 
 const B = [
-  [`Opened &amp; closed same day (${CB_LABEL})`, 0, 0.5],
+  ['Opened &amp; closed same day', 0, 0.5, CB_LABEL],
   ['1–7 days', 0.5, 7.5],
   ['8–30 days', 7.5, 30.5],
   ['31–90 days', 30.5, 90.5],
   ['Over 90 days', 90.5, 1e9],
-].map(([n, a, b]) => {
+].map(([n, a, b, sub]) => {
   const g = T.filter(t => t.days >= a && t.days < b);
-  return [n, g.length, g.filter(t => t.pnl > 0).length, sum(g)];
+  return [n, g.length, g.filter(t => t.pnl > 0).length, sum(g), sub];
 });
 const mb = Math.max(1, ...B.map(b => Math.abs(b[3])));
 document.querySelector('#tH tbody').innerHTML = B.map(b => {
   const p = Math.max(3, Math.round(Math.abs(b[3]) / mb * 50));
   const bw = b[1] ? Math.round(b[2] / b[1] * 100) : null;
   return `<tr>
-    <td class="l"><b>${b[0]}</b></td><td>${b[1]}</td>
+    <td class="l wrap"><b>${b[0]}</b>${b[4] ? `<span class="sub-val">${b[4]}</span>` : ''}</td><td>${b[1]}</td>
     <td class="${bw == null ? 'dash' : bw >= 50 ? 'pos' : 'neg'}">${bw == null ? '–' : bw + '%'}</td>
     <td><div class="alpha-cell"><b class="${cls(b[3])}">${moneyS(b[3])}</b><span class="div-track"><i class="div-zero"></i><i class="div-bar ${b[3] >= 0 ? 'pos' : 'neg'}" style="width:${p}%"></i></span></div></td>
   </tr>`;
