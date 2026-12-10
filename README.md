@@ -65,9 +65,10 @@ PYTHONPATH=src python3 -m portfolio_review build --ledger workspace/ledger.json
 ### Option B — Universal AI Agent Skill (Any Broker CSV/TSV/XLSX)
 
 #### Claude Code (Plugin)
-Install in one step (replace `<owner>/<repo>` with this GitHub repository):
+Add the marketplace, then install the plugin:
 ```text
-/plugin install portfolio-review --marketplace <owner>/<repo>
+/plugin marketplace add gabriel-gilbert/portfolio-review
+/plugin install portfolio-review@portfolio-review-marketplace
 ```
 Or test a local clone directly without installing:
 ```bash
@@ -80,7 +81,7 @@ Install the zero-dependency Python package once so `python3 -m portfolio_review`
 ```bash
 pip install -e /path/to/portfolio-review
 # Or directly from GitHub:
-# pip install git+https://github.com/<owner>/<repo>.git
+# pip install git+https://github.com/gabriel-gilbert/portfolio-review.git
 ```
 Then symlink the skill directory:
 ```bash
