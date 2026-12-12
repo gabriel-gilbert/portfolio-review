@@ -14,7 +14,7 @@ from portfolio_review.guardrails import run_guardrails
 from portfolio_review.market.currency import fmt_money, fmt_pct, fmt_pts
 from portfolio_review.market.fetch import CompositePriceProvider, LocalPriceProvider, YahooProvider
 from portfolio_review.market.resolver import SymbolRegistry
-from portfolio_review.render.renderer import render_page
+from portfolio_review.render.renderer import render_page, render_report
 from portfolio_review.schema import merge_overlay_events, normalize_ledger, validate_ledger
 
 
@@ -313,12 +313,13 @@ def cmd_build(args):
         extra_placeholders={"__MARGIN_INV_DATE__": da_payload["margin_invariant_label"]},
     )
     html_p2 = render_page("deep_dive.html", dd_html_payload, ctx, state)
+    # One HTML file: a home page that opens Page 1 or Page 2, each with a Home button
+    html_report = render_report(html_p1, html_p2, ctx, state)
 
     out_files = [
         "0_info.md",
-        "1_decision_analysis.html",
+        "portfolio_review.html",
         "decision_ledger.csv",
-        "2_deep_dive.html",
     ]
     info_md = _build_info_md(ctx, state, da_payload, dd_payload, out_files)
 
@@ -328,16 +329,23 @@ def cmd_build(args):
         decision_payload=da_payload,
         deep_dive_payload=dd_payload,
         internals=internals,
-        rendered_htmls={"1_decision_analysis.html": html_p1, "2_deep_dive.html": html_p2},
+        rendered_htmls={
+            "Page 1 (decision analysis)": html_p1,
+            "Page 2 (deep dive)": html_p2,
+            "portfolio_review.html": html_report,
+        },
         info_md=info_md,
     )
 
     with open(os.path.join(out_dir, "0_info.md"), "w", encoding="utf-8") as f:
         f.write(info_md)
-    with open(os.path.join(out_dir, "1_decision_analysis.html"), "w", encoding="utf-8") as f:
-        f.write(html_p1)
-    with open(os.path.join(out_dir, "2_deep_dive.html"), "w", encoding="utf-8") as f:
-        f.write(html_p2)
+    with open(os.path.join(out_dir, "portfolio_review.html"), "w", encoding="utf-8") as f:
+        f.write(html_report)
+    # Earlier versions wrote the two pages as separate files; remove them so one report remains
+    for old_page in ("1_decision_analysis.html", "2_deep_dive.html"):
+        old_path = os.path.join(out_dir, old_page)
+        if os.path.isfile(old_path):
+            os.remove(old_path)
     export_decision_csv(da_payload, os.path.join(out_dir, "decision_ledger.csv"))
 
     if args.save_json:
@@ -382,7 +390,7 @@ def build_parser():
     p_val.add_argument("ledger", nargs="?", default="workspace/ledger.json", help="Path to ledger.json")
     p_val.set_defaults(func=cmd_validate)
 
-    p_bld = sub.add_parser("build", help="Build Pages 1 & 2 interactive HTML reports, CSV ledger, and 0_info.md")
+    p_bld = sub.add_parser("build", help="Build the interactive HTML report (Pages 1 & 2 behind a home page), CSV ledger, and 0_info.md")
     p_bld.add_argument("--ledger", default="workspace/ledger.json", help="Path to canonical ledger.json")
     p_bld.add_argument("--symbols", default="workspace/symbols.json", help="Path to optional symbols.json")
     p_bld.add_argument("--prices", help="Optional local CSV or JSON price file (swappable price fallback)")

@@ -10,6 +10,7 @@ import io
 import json
 import math
 import os
+import re
 import ssl
 import subprocess
 import sys
@@ -32,7 +33,7 @@ from portfolio_review.guardrails import run_guardrails
 from portfolio_review.market.currency import fmt_money, normalize_minor_currency
 from portfolio_review.market.fetch import LocalPriceProvider, PriceBundle, PriceProvider
 from portfolio_review.market.resolver import SymbolRegistry
-from portfolio_review.render.renderer import render_page
+from portfolio_review.render.renderer import render_page, render_report
 from portfolio_review.schema import merge_overlay_events, normalize_ledger, validate_ledger
 
 
@@ -95,9 +96,10 @@ class TestPortfolioReview(unittest.TestCase):
             ctx,
             state,
         )
+        report = render_report(html1, html2, ctx, state)
         ok, rep, fails = run_guardrails(
             state, da, dd, internals,
-            rendered_htmls={"1_decision_analysis.html": html1, "2_deep_dive.html": html2},
+            rendered_htmls={"Page 1": html1, "Page 2": html2, "portfolio_review.html": report},
         )
         self.assertTrue(ok, f"Guardrails failed: {fails}")
         return ctx, state, da, dd, html1, html2
@@ -831,6 +833,49 @@ class TestYahooDownloadErrors(unittest.TestCase):
         self.assertNotIn("Traceback", msg)
         # Unrelated KeyErrors are not disguised as missing data
         self.assertIsNone(cli.missing_market_data_message(KeyError("unrelated"), {}))
+
+    def test_19_build_writes_one_html_with_home_page(self):
+        """build writes a single HTML file: a home page opening each page, each with a Home button."""
+        import html as html_lib
+
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        ex = os.path.join(repo_root, "examples")
+        with tempfile.TemporaryDirectory() as td:
+            ledger_path = os.path.join(td, "ledger.json")
+            out_dir = os.path.join(td, "out")
+            os.makedirs(out_dir)
+            # Separate page files left by an earlier version are removed
+            for old in ("1_decision_analysis.html", "2_deep_dive.html"):
+                with open(os.path.join(out_dir, old), "w", encoding="utf-8") as f:
+                    f.write("old")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(["import", os.path.join(ex, "demo_ibkr_flex.xml"), "--out", ledger_path]), 0)
+                rc = cli.main([
+                    "build", "--ledger", ledger_path, "--symbols", os.path.join(ex, "demo_symbols.json"),
+                    "--prices", os.path.join(ex, "demo_prices.csv"), "--skip-fetch",
+                    "--cache", os.path.join(td, "price_cache.json"), "--out", out_dir,
+                ])
+            self.assertEqual(rc, 0)
+            self.assertEqual(sorted(os.listdir(out_dir)), ["0_info.md", "decision_ledger.csv", "portfolio_review.html"])
+            with open(os.path.join(out_dir, "portfolio_review.html"), encoding="utf-8") as f:
+                report = f.read()
+            with open(os.path.join(out_dir, "0_info.md"), encoding="utf-8") as f:
+                self.assertIn("`portfolio_review.html`", f.read())
+
+        self.assertIn('href="#decision"', report)
+        self.assertIn('href="#deep-dive"', report)
+        # Only the home page script runs at top level; each page sits escaped in its own frame
+        self.assertEqual(report.count("<script"), 1)
+        docs = re.findall(r'<iframe class="pr-frame" id="frame-([a-z-]+)"[^>]* data-doc="([^"]*)"', report)
+        self.assertEqual([d[0] for d in docs], ["decision", "deep-dive"])
+        titles = ["Portfolio Decision &amp; Counterfactual Analysis", "Portfolio Deep Dive &amp; Risk Analysis"]
+        for (_, doc), title in zip(docs, titles):
+            page = html_lib.unescape(doc)
+            self.assertTrue(page.startswith("<!doctype html>"))
+            self.assertIn(f"<h1>{title}</h1>", page)
+            self.assertEqual(page.count("portfolio-review:home"), 1)
+            self.assertEqual(page.count('id="themeToggle"'), 1)
+            self.assertIn("</html>", page)
 
 
 if __name__ == "__main__":

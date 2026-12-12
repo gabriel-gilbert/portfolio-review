@@ -1,6 +1,6 @@
 ---
 name: portfolio-review
-description: Local counterfactual portfolio decision analysis and return bridge from a user's broker export (IBKR Flex XML, IBKR Activity CSV, Generic CSV, or any CSV/TSV/XLSX export via a validated converter). Generates interactive HTML reports with zero rounding drift.
+description: Local counterfactual portfolio decision analysis and return bridge from a user's broker export (IBKR Flex XML, IBKR Activity CSV, Generic CSV, or any CSV/TSV/XLSX export via a validated converter). Generates one interactive HTML report with zero rounding drift.
 ---
 
 # Portfolio Review — Universal AI Agent Skill
@@ -102,8 +102,10 @@ Useful flags:
 
 The build runs all automated accounting checks (reconciliation, exact 0-unit integer conservation across 4 counterfactuals, counterfactual invariance, cross-page parity, Carino return bridge additivity, zero-sign formatting lint, and embedded JavaScript syntax check) and writes to `workspace/reports/analysis_<YYYY-MM-DD>/`:
 - `0_info.md` — Executive summary, reconciliation check, and data/methodology disclosures (including Black-Scholes inter-trade option valuation notice if options are present)
-- `1_decision_analysis.html` + `decision_ledger.csv` — Interactive Counterfactual Decision Analysis
-- `2_deep_dive.html` — Interactive Deep Dive, Return Bridge, Risk Profile, Correlation Heatmap & Trading Habits
+- `portfolio_review.html` — The whole interactive report in one self-contained file. It opens on a home page with two pages to choose from, and each page has a **Home** button to go back:
+  - Page 1 — Counterfactual Decision Analysis
+  - Page 2 — Deep Dive, Return Bridge, Risk Profile, Correlation Heatmap & Trading Habits
+- `decision_ledger.csv` — Daily decision ledger behind Page 1
 
 ### Step 5 — Present Findings Clearly
-Summarize the key takeaways from `0_info.md` (ending NAV, TWR vs. primary benchmark, Carino return bridge, active decision total & efficiency, and any reconciliation warnings or data disclosures) and give the user the exact file paths to open in their browser. Remind them that only ticker symbols and date ranges were queried against Yahoo Finance (unless `--prices` / `--skip-fetch` was used), while all statement data remained local.
+Summarize the key takeaways from `0_info.md` (ending NAV, TWR vs. primary benchmark, Carino return bridge, active decision total & efficiency, and any reconciliation warnings or data disclosures) and give the user the exact path of `portfolio_review.html` to open in their browser. Remind them that only ticker symbols and date ranges were queried against Yahoo Finance (unless `--prices` / `--skip-fetch` was used), while all statement data remained local.

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Review</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f6f8;
+  --surface:#ffffff;
+  --ink:#14171c;
+  --ink2:#5b6270;
+  --ink3:#8c94a3;
+  --line:rgba(20,23,28,.09);
+  --s1:#2563eb;
+  --s1-bg:rgba(37,99,235,.08);
+  --pos:#059669;
+  --pos-bg:rgba(5,150,105,.10);
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.045);
+  --shadow-lg:0 4px 12px rgba(15,23,42,.08), 0 16px 36px rgba(15,23,42,.11);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#0e1015;
+    --surface:#161922;
+    --ink:#f1f3f8;
+    --ink2:#9aa3b2;
+    --ink3:#7c8699;
+    --line:rgba(255,255,255,.085);
+    --s1:#60a5fa;
+    --s1-bg:rgba(96,165,250,.10);
+    --pos:#34d399;
+    --pos-bg:rgba(52,211,153,.13);
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
+    --shadow-lg:0 6px 18px rgba(0,0,0,.45), 0 20px 44px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+main{max-width:820px;margin:0 auto;padding:56px 24px 64px}
+h1{font-size:30px;font-weight:760;letter-spacing:-.028em;line-height:1.18;margin:0 0 10px}
+.asof{color:var(--ink2);font-size:12.5px;margin:0 0 14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.asof::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 3px var(--pos-bg);flex-shrink:0}
+.period{display:inline-block;margin:0;padding:6px 12px;border-radius:999px;background:var(--s1-bg);font-size:13.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+a.card{
+  display:block;text-decoration:none;color:inherit;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:22px;box-shadow:var(--shadow);
+  transition:transform .15s, border-color .15s, box-shadow .15s;
+}
+a.card:hover,a.card:focus-visible{transform:translateY(-2px);border-color:var(--s1);box-shadow:var(--shadow-lg);outline:none}
+.tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--s1);background:var(--s1-bg);padding:3px 9px;border-radius:999px;margin-bottom:10px}
+h2{font-size:18px;margin:0 0 6px;letter-spacing:-.01em}
+a.card p{color:var(--ink2);margin:0 0 12px}
+.open{color:var(--s1);font-weight:600;font-size:13.5px}
+.note{font-size:12.5px;color:var(--ink3);margin:0}
+.note code{font-size:12px}
+.pr-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);visibility:hidden}
+.pr-frame.on{visibility:visible}
+body.pr-report{overflow:hidden}
+body.pr-report main{visibility:hidden}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1>Portfolio Review</h1>
+  <p class="asof">__ASOF__ · __RECON__</p>
+  <p class="period">Analysis period: <b>__START_FULL__ → __END_LONG__</b></p>
+  <div class="grid">
+    <a class="card" href="#decision">
+      <div class="tag">Page 1</div>
+      <h2>Counterfactual Decision Analysis</h2>
+      <p>Did each trading day beat freezing your portfolio, or simply holding the index, risk-free T-bills or cash?</p>
+      <span class="open">Open →</span>
+    </a>
+    <a class="card" href="#deep-dive">
+      <div class="tag">Page 2</div>
+      <h2>Deep Dive &amp; Return Bridge</h2>
+      <p>Return bridge (benchmark + selection + leverage + financing), risk and drawdown, correlations, P&amp;L, exposure and trading habits.</p>
+      <span class="open">Open →</span>
+    </a>
+  </div>
+  <p class="note">Built locally from your broker export. The daily decision ledger is in <code>decision_ledger.csv</code> and the summary in <code>0_info.md</code>, next to this file. Retrospective educational analytics only — not financial, investment, or tax advice.</p>
+</main>
+<iframe class="pr-frame" id="frame-decision" title="Counterfactual Decision Analysis" data-doc="__PAGE1_DOC__"></iframe>
+<iframe class="pr-frame" id="frame-deep-dive" title="Deep Dive &amp; Return Bridge" data-doc="__PAGE2_DOC__"></iframe>
+<script>
+(function () {
+  // Each page runs in its own frame so its styles, ids and scripts never collide.
+  // A frame is loaded the first time it is opened, while visible, so charts get their real width.
+  var frames = {
+    'decision': document.getElementById('frame-decision'),
+    'deep-dive': document.getElementById('frame-deep-dive')
+  };
+  function show(view) {
+    var key = Object.prototype.hasOwnProperty.call(frames, view) ? view : null;
+    document.body.classList.toggle('pr-report', key !== null);
+    Object.keys(frames).forEach(function (k) {
+      var f = frames[k];
+      if (k === key && !f.getAttribute('srcdoc')) f.setAttribute('srcdoc', f.getAttribute('data-doc'));
+      f.classList.toggle('on', k === key);
+    });
+    document.title = key ? frames[key].title + ' · Portfolio Review' : 'Portfolio Review';
+    if (key) frames[key].focus();
+  }
+  function goHome() {
+    try {
+      history.pushState(null, '', location.pathname + location.search);
+    } catch (err) {
+      location.hash = '';
+    }
+    show(null);
+  }
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  window.addEventListener('popstate', function () { show(location.hash.slice(1)); });
+  window.addEventListener('message', function (e) {
+    if (e.data !== 'portfolio-review:home') return;
+    var fromPage = Object.keys(frames).some(function (k) { return frames[k].contentWindow === e.source; });
+    if (fromPage) goHome();
+  });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

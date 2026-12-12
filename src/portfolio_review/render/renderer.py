@@ -3,6 +3,7 @@ import datetime as dt
 import json
 import os
 import re
+from html import escape as html_escape
 
 from portfolio_review.market.currency import fmt_money, fmt_pct
 
@@ -98,3 +99,47 @@ def render_page(template_name, payload, ctx, state, extra_placeholders=None):
     ]
     assert not leftover, f"Leftover template placeholder(s) in {template_name}: {leftover}"
     return html
+
+
+# Both pages share this exact header button; the Home button goes next to it.
+_THEME_BTN = (
+    '<button class="theme-btn" id="themeToggle" title="Toggle light / dark theme" '
+    'aria-label="Toggle theme">☾</button>'
+)
+_HOME_BTN = (
+    '<button class="theme-btn" type="button" title="Back to the report home page" '
+    'onclick="parent.postMessage(\'portfolio-review:home\', \'*\')" '
+    'style="width:auto;padding:0 12px;gap:6px;font-size:13px;font-weight:600">⌂ Home</button>'
+)
+
+
+def add_home_button(page_html):
+    """Put a Home button beside the theme toggle in a rendered page's header."""
+    assert page_html.count(_THEME_BTN) == 1, "Theme toggle button not found exactly once in page header"
+    return page_html.replace(
+        _THEME_BTN,
+        f'<div style="display:flex;gap:8px;flex-shrink:0">{_HOME_BTN}{_THEME_BTN}</div>',
+    )
+
+
+def render_report(page1_html, page2_html, ctx, state):
+    """Combine the two rendered pages into one self-contained HTML file behind a home page."""
+    with open(os.path.join(TEMPLATES_DIR, "report.html"), "r", encoding="utf-8") as f:
+        tpl_txt = f.read()
+    shell = fill_placeholders(tpl_txt, ctx, state)
+    leftover = [
+        tok for tok in re.findall(r"__[A-Z][A-Z0-9_]*__", shell)
+        if tok not in ("__PAGE1_DOC__", "__PAGE2_DOC__")
+    ]
+    assert not leftover, f"Leftover template placeholder(s) in report.html: {leftover}"
+    assert shell.count("__PAGE1_DOC__") == 1 and shell.count("__PAGE2_DOC__") == 1
+    # Each page is stored escaped in an attribute and loaded into its own frame on demand.
+    before, rest = shell.split("__PAGE1_DOC__")
+    middle, after = rest.split("__PAGE2_DOC__")
+    return (
+        before
+        + html_escape(add_home_button(page1_html), quote=True)
+        + middle
+        + html_escape(add_home_button(page2_html), quote=True)
+        + after
+    )
